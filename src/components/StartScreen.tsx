@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ConsentSheet } from "./ConsentSheet";
 import { IntroRouletteArt } from "./IntroRouletteArt";
 
 const particles = [
@@ -9,7 +10,8 @@ const particles = [
   [44, 40, 5, .2], [57, 85, 4, .22],
 ];
 
-export function StartScreen({ onStart }: { onStart: () => void }) {
+export function StartScreen({ onStart }: { onStart: (consent?: boolean) => void }) {
+  const [consentOpen,setConsentOpen] = useState(false);
   const [backNotice, setBackNotice] = useState(false);
   const goBack = () => {
     if (window.history.length > 1) window.history.back();
@@ -35,7 +37,7 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
         <div className="relative flex min-w-0 flex-col items-center px-5 pb-6 pt-7 text-center [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-3">
           <p className="text-sm font-medium text-white/70">청소년 도박 예방 교육</p>
           <h1 className="mt-2 flex flex-col gap-1 text-[28px] font-bold leading-tight tracking-tight [@media(max-height:700px)]:text-2xl">
-            <span className="text-[#A9B8D6]">나의 도박 성향</span>
+            <span className="text-[#A9B8D6]">나의 성향</span>
             <span>테스트</span>
           </h1>
           <p className="mt-4 text-[15px] leading-[1.5] font-normal text-white/60 [@media(max-height:700px)]:text-sm">
@@ -54,12 +56,13 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
           {backNotice && <p role="status" className="mt-2 text-xs text-white/70">처음 화면이에요. 창을 닫으면 나갈 수 있어요.</p>}
         </div>
         <footer className="relative px-5 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3">
-          <button type="button" onClick={onStart}
+          <button type="button" onClick={() => setConsentOpen(true)}
             className="h-14 w-full cursor-pointer rounded-2xl bg-[#3182F6] px-4 text-[17px] font-semibold text-white hover:bg-[#2272E3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             테스트 시작하기
           </button>
         </footer>
       </div>
+      {consentOpen && <ConsentSheet onClose={()=>setConsentOpen(false)} onStart={(consent)=>{setConsentOpen(false);onStart(consent);}}/>}
     </main>
   );
 }

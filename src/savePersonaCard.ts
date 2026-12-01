@@ -1,11 +1,12 @@
 /** Render a self-contained PNG locally without sending the card to any server. */
 export async function savePersonaCard(card: HTMLElement, title: string) {
   await document.fonts.ready;
-  const illustration = card.querySelector("svg");
+  const illustration = card.querySelector("img, svg");
   const description = card.querySelector("[data-card-description]")?.textContent ?? "";
   const metaphor = card.querySelector("[data-card-metaphor]")?.textContent ?? "";
   if (!illustration) throw new Error("Illustration missing");
 
+  const raster = illustration instanceof HTMLImageElement;
   const clone = illustration.cloneNode(true) as SVGSVGElement;
   const originals = [illustration, ...illustration.querySelectorAll("*")];
   const copies = [clone, ...clone.querySelectorAll("*")];
@@ -21,7 +22,7 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", "520");
   clone.setAttribute("height", "332");
-  const svgUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
+  const svgUrl = raster ? (illustration as HTMLImageElement).src : URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const image = new Image();
     await new Promise<void>((resolve, reject) => {
@@ -55,14 +56,14 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
     context.textAlign = "center";
     context.fillStyle = token("--color-report-muted");
     context.font = `500 26px ${font}`;
-    context.fillText("나의 도박 성향", 390, 65);
+    context.fillText("이번 체험에서 닮은 유형", 390, 65);
     context.fillStyle = token("--color-report-ink");
     context.font = `700 56px ${font}`;
-    context.fillText(title, 390, 145);
+    context.fillText(title, 390, 145, 680);
     context.drawImage(image, 130, 180, 520, 332);
     context.fillStyle = token("--color-report-link");
     context.font = `600 26px ${font}`;
-    context.fillText(metaphor, 390, 551);
+    context.fillText(metaphor, 390, 551, 680);
     context.fillStyle = token("--color-report-ink");
     context.textAlign = "left";
     context.font = `28px ${font}`;
@@ -83,6 +84,6 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   } finally {
-    URL.revokeObjectURL(svgUrl);
+    if (!raster) URL.revokeObjectURL(svgUrl);
   }
 }

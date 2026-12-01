@@ -27,7 +27,7 @@ async function handle(req:IncomingMessage,res:ServerResponse){
   if(path==='/api/health'&&req.method==='GET')return json(res,200,{ok:true,aiEnabled:enabled,sharedStore:shared});
   if(path==='/api/analyze-session'&&req.method==='POST'){
    const requestOrigin=req.headers.origin;
-   if(requestOrigin?requestOrigin!==origin:production)return json(res,403,{error:'origin'});
+   if(requestOrigin?(![origin,...(!production?['http://localhost:5173','http://127.0.0.1:5173']:[])].includes(requestOrigin)):production)return json(res,403,{error:'origin'});
    if(!req.headers['content-type']?.startsWith('application/json'))return json(res,415,{error:'content_type'});
    if(Number(req.headers['content-length']||0)>131072)return json(res,413,{error:'body_limit'});
    // Never trust client-controlled forwarded headers. Set up a trusted proxy adapter before scaling IP limits.

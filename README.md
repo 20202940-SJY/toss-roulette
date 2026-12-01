@@ -1,0 +1,74 @@
+# 나의 성향 테스트 · 독립 모바일 웹
+
+Figma Make ‘룰렛 인터랙티브 프로토타입’의 실제 소스를 바탕으로 만든 도박 예방 교육용 모바일 웹입니다. 가상 잔액만 사용하며 결제·입출금 기능은 없습니다.
+
+## 실행
+
+Node.js 24 이상.
+
+```sh
+npm ci
+cp .env.example .env.local  # 이미 키를 넣었다면 실행하지 마세요.
+npm run dev
+```
+
+웹: http://localhost:5173 / API: http://localhost:8787
+
+현재 `.env.local`은 이미 준비되어 있습니다. 서버 전용 `OPENAI_API_KEY`에 키를 입력하세요. **키에 VITE_ 접두사를 붙이지 마세요.** `.env.local`은 Git에서 제외됩니다.
+
+AI 공개 전송을 활성화하려면 연령·동의 안내 운영 정책을 확정한 뒤 `AI_ANALYSIS_ENABLED=true`, `PUBLIC_AI_POLICY_APPROVED=true`를 설정하고 서버를 재시작합니다. 두 값 중 하나라도 false면 UI에서 AI 전송을 제안하지 않습니다. 사용자에게 키를 요청하지 않습니다.
+
+## AI 연결 검증
+
+```sh
+npm run test:ai
+```
+
+실제 사용자 데이터 없이 합성 기록 1건만 OpenAI로 보내 검증합니다. 키가 없으면 실패 이유만 표시하고 키/원본 기록은 출력하지 않습니다. 모델은 `OPENAI_MODEL=gpt-6.2-sol`, 서버 Responses API + Structured Outputs를 사용하며 SDK 자동 재시도는 꺼져 있습니다. API 사용 요금이 발생할 수 있습니다.
+
+## 구현한 흐름
+
+시작 → 기록 처리 안내/AI 선택 → 60초 체험 → AI 또는 기본 기록 요약 → 접힌 상세 기록(6축 빈도, 두 장면) → 토스 추천 → 더 알아보기 → 돌아가기/재시작. 마지막 결과는 고정되며 재분석 버튼은 없습니다.
+
+- 룰렛 결과는 매 제출 시 한 번만 독립 추첨합니다. 피그마의 고정 시퀀스는 기존 회귀 테스트만 사용합니다.
+- 5회 이상과 각 유형의 관찰 조건을 충족해야 AI를 호출합니다. 또래 동조·감정 회피·설문은 제외했습니다.
+- AI는 허용 후보와 관찰 ID만 선택합니다. 숫자·설명·기능 URL은 검증된 코드가 렌더링합니다. 신념·동기를 단정하지 않습니다.
+- 축은 확률/위험도가 아닌 행동 횟수/관찰 기회입니다. 기회가 없는 축은 null로 표시하고 다각형을 연결하지 않습니다.
+- 분석 실패/시간 초과/거부/잘못된 출력은 중립 이미지와 기본 기록 요약으로 끝납니다.
+- 새 세션의 결과를 이전 응답이 덮어쓰지 않습니다. 새로고침 중단 시 자동 재전송하지 않습니다.
+
+## 구조
+
+- `src/session.ts`, `components/SessionManager.ts`: 잔액·타이머·보이는 결과·입력 이벤트.
+- `src/domain/record.ts`, `analysis.ts`: 서버와 브라우저가 공유하는 기록 검증과 유형 후보.
+- `server/analyze.ts`, `openai.ts`, `store.ts`: 응답 검증, 10초 제한, 동일 키/해시 중복 방지, 호출 제한.
+- `components/AnalysisReport.tsx`: 결과, 이미지 저장, 상세 토글, 더 알아보기.
+- `public/personas/`: 개발 시 한 번 생성한 6유형+중립 이미지. 생성 프롬프트는 `docs/ASSETS.md`.
+
+## 운영 배포
+
+```sh
+npm run check
+npm run build
+NODE_ENV=production npm start
+```
+
+Node를 실행할 수 있는 호스팅이 필요합니다. 정적 `dist/`만 올리면 AI 서버가 없습니다. HTTPS 앞단에서 `PORT`로 연결하고 정확한 공개 주소를 `APP_ORIGIN`으로 설정하세요.
+
+운영 AI에는 `REDIS_REST_URL`/`REDIS_REST_TOKEN`을 사용하는 공유 Redis REST 저장소가 필수입니다. 미설정이면 AI가 꺼집니다. 기본 한도는 하루 100건, 동시 3건, 요청 본문 128KB, 60라운드·600이벤트입니다. 결과 캐시 15분, 중복 방지 마커 24시간. 개발 메모리 저장소는 재시작하면 초기화됩니다. 브라우저 원본 기록은 탭의 sessionStorage, 서버는 원본을 영구 저장/로그하지 않습니다.
+
+운영 프록시의 실제 IP 전달은 배포 인프라에 맞게 설정해야 합니다. 현재는 위조 가능한 forwarded 헤더를 신뢰하지 않아 프록시 뒤 사용자가 동일한 분당 한도를 공유할 수 있습니다. 공개 출시 전 실제 iOS/Android 토스 앱 이동, 접근성, 연령·동의 정책, 공유 저장소 통합 검증이 필요합니다.
+
+## 토스 연결과 출처
+
+숫자·색상 선택 자체가 실제 금융 기능을 실행하지 않습니다. 사용자가 기능 링크를 누른 경우에만 토스 공식 HTTPS 링크를 엽니다. 데스크톱은 안내 페이지를, 모바일은 검증된 앱 열기 링크와 실패 시 안내 링크/검색 경로를 제공합니다.
+
+- [가족 보안 지킴이 공식 설명](https://toss.im/tossfeed/article/toss-guide-safety): 등록한 부모님의 의심 거래를 자녀에게 알리는 기능. 청소년 본인 보호 기능으로 단정하지 않고 추가 정보에 배치했습니다.
+- [용돈기입장·틴즈](https://toss.im/service/teenagers): 손실 추격/보상 확대의 지출 확인 추천.
+- [도박 의심 계좌 송금 알림](https://toss.im/stop-gambling): 나머지 유형과 중립 결과에 안내.
+- [토스뱅크 불법도박 계좌 신고](https://www.tossbank.com/stopgambling): 토스뱅크 계좌에 해당.
+- [TDS](https://developers-apps-in-toss.toss.im/design/components), [UI/UX](https://developers-apps-in-toss.toss.im/design/consumer-ux-guide), [디자인 도구](https://developers-apps-in-toss.toss.im/design/prepare/design), [UI Kit 라이선스](https://developers-apps-in-toss.toss.im/design/prepare/figma-ui-license): 배치 원칙 참고. 독립 웹에 제한된 TDS 라이브러리를 복제하지 않고 프로젝트 공통 UI로 구현했습니다.
+- [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [데이터 처리](https://developers.openai.com/api/docs/guides/your-data): `store:false`는 공급자 로그까지 없애는 설정이 아닙니다.
+- [Redis REST API](https://upstash.com/docs/redis/features/restapi): 원자적 Lua 연산을 사용하는 운영 저장소 어댑터.
+
+검증 기록은 `docs/VERIFICATION.md`를 참고하세요.

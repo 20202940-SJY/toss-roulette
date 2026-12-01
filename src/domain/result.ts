@@ -40,4 +40,17 @@ export function stableJson(value:unknown):string {
  if(value&&typeof value==='object')return '{'+Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([key,v])=>JSON.stringify(key)+':'+stableJson(v)).join(',')+'}';
  return JSON.stringify(value);
 }
-export function featureForType(id?:TypeId){return id?TYPES[id].feature:'family';}
+export function featureForType(id?:TypeId){return id?TYPES[id].feature:'alert';}
+
+export function bindResult(input:unknown,sessionId:string,recordHash:string,obs:Observations):AnalysisResult {
+ const schema=modelResultSchema.extend({status:z.enum(['typed','mixed','insufficient','unavailable']),reasonCode:z.string().max(80),source:z.enum(['AI','기본 기록 요약']),sessionId:z.string().uuid(),recordHash:z.string().regex(/^[a-f0-9]{64}$/),model:z.string().max(100).nullable(),rulesVersion:z.literal('roulette-independent-v1'),classificationVersion:z.literal('six-types-v1'),promptVersion:z.literal('evidence-only-v1')});
+ const r=schema.parse(input);
+ if(r.sessionId!==sessionId||r.recordHash!==recordHash)throw new Error('Stale analysis');
+ if(r.status==='unavailable'){
+  if(r.typeIds.length||r.evidenceRefs.length||r.counterEvidenceRefs.length||r.momentRefs.shaken||r.momentRefs.held||r.source!=='기본 기록 요약')throw new Error('Invalid fallback');
+ }else{
+  validateModelResult({status:r.status,typeIds:r.typeIds,evidenceRefs:r.evidenceRefs,counterEvidenceRefs:r.counterEvidenceRefs,momentRefs:r.momentRefs,reasonCode:r.reasonCode},obs);
+  if(r.typeIds.length&&(r.source!=='AI'||!r.model))throw new Error('Invalid provenance');
+ }
+ return r;
+}

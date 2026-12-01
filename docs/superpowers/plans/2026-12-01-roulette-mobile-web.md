@@ -62,11 +62,11 @@
 - [ ] Test rendering neutral fallback, invalid late result binding, typed and mixed evidence summaries and protection mapping.
 - [ ] Run `npx tsx --test tests/result.test.ts`; expected FAIL.
 - [ ] Build type-specific static art, consent/opt-out, fallback summary, collapsed radar/moments, PNG save, all-protection page with official app links and navigation instructions.
-- [ ] Run `npm check`; expected PASS; commit integrated UI.
+- [ ] Run `npm run check`; expected PASS; commit integrated UI.
 
 ### Task 5: Verification and handoff
 
 **Files:** README.md, docs/VERIFICATION.md, docs/ASSETS.md.
 - [ ] Run local preview and directly exercise both selection modes, early exit/time expiry/restart, more/back and PNG save at both viewport sizes. Record actual results and physical-device limitations.
 - [ ] If a server key is ready, run one synthetic live request without printing key; otherwise report that live API remains unverified.
-- [ ] Run `npm check`; expected PASS. Fresh final code review, fix important defects with reproducing tests, leave runnable local preview and exact setup instructions.
+- [ ] Run `npm run check`; expected PASS. Fresh final code review, fix important defects with reproducing tests, leave runnable local preview and exact setup instructions.

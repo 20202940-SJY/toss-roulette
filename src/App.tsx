@@ -1,85 +1,27 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { summarizeSession } from "./analysis";
+import { useLayoutEffect, type FormEvent } from "react";
+import { AnalysisReport } from "./components/AnalysisReport";
 import { BalanceControls, BalanceStatus } from "./components/BalanceControls";
-import { BehavioralReport } from "./components/BehavioralReport";
 import { Header } from "./components/Header";
 import { InteractionControls } from "./components/InteractionControls";
 import { RouletteWheel } from "./components/RouletteWheel";
 import { SelectionPanel } from "./components/SelectionPanel";
 import { StartScreen } from "./components/StartScreen";
 import { RoundEffects } from "./components/RoundEffects";
-import { InteractionPreview } from "./components/InteractionPreview";
 import { useSessionManager } from "./components/SessionManager";
 import { COLOR_LABELS, signedWon, WHEEL } from "./roulette";
-import { getAmount, type SessionState } from "./session";
-
-const previewHash = "#/interaction-preview";
-
-function subscribeToLocation(callback: () => void) {
-  window.addEventListener("hashchange", callback);
-  window.addEventListener("popstate", callback);
-  return () => {
-    window.removeEventListener("hashchange", callback);
-    window.removeEventListener("popstate", callback);
-  };
-}
-
-function isPreviewLocation() {
-  return window.location.hash === previewHash || window.location.hash.startsWith(`${previewHash}/`);
-}
+import { getAmount } from "./session";
 
 export default function App() {
-  const preview = useSyncExternalStore(subscribeToLocation, isPreviewLocation);
-  const session = useSessionManager({ active: !preview });
-  if (preview) return <InteractionPreview renderFlow={() => <PreviewFlow />} />;
+  const session = useSessionManager();
   return <SessionFlow {...session} />;
 }
 
-function PreviewFlow() {
-  const session = useSessionManager({ persistent: false });
-  return <SessionFlow {...session} protectionHash={`${previewHash}/protection`} />;
-}
-
-function ResultStage({ state, onRestart, immediate, protectionHash }: {
-  state: SessionState & { ended: NonNullable<SessionState["ended"]> };
-  onRestart: () => void;
-  immediate: boolean;
-  protectionHash?: string;
-}) {
-  const [preparing, setPreparing] = useState(!immediate);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (!preparing) return;
-    heading.current?.focus({ preventScroll: true });
-    const timer = window.setTimeout(() => setPreparing(false), 800);
-    return () => window.clearTimeout(timer);
-  }, [preparing]);
-  if (preparing) {
-    return (
-      <main className="grid min-h-dvh place-items-center bg-report-bg px-5 text-center text-report-ink scheme-light">
-        <div className="w-full max-w-xs">
-          <div aria-hidden="true" className="mx-auto mb-4 size-8 animate-spin rounded-full border-2 border-report-line border-t-report-link motion-reduce:animate-none" />
-          <h1 ref={heading} tabIndex={-1} className="text-xl font-bold tracking-tight outline-none">선택 기록 정리 중</h1>
-          <p className="mt-2 text-sm text-report-muted">이번 체험에서 남긴 기록을 모으고 있어요.</p>
-        </div>
-      </main>
-    );
-  }
-  return (
-    <div className="result-enter">
-      <BehavioralReport data={summarizeSession(state, state.ended)} onRestart={onRestart} protectionHash={protectionHash} />
-    </div>
-  );
-}
-
-function SessionFlow({ state, dispatch, start, protectionHash }: ReturnType<typeof useSessionManager> & { protectionHash?: string }) {
-  const restoredEnd = useRef(state?.ended ? state.startedAt : null);
+function SessionFlow({ state, dispatch, start }: ReturnType<typeof useSessionManager>) {
   const phase = !state ? "intro" : state.ended ? "report" : "game";
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [phase]);
   if (!state) return <StartScreen onStart={start} />;
   const lastRound = state.rounds[state.rounds.length - 1];
-  if (state.ended) return <ResultStage key={state.startedAt} state={{ ...state, ended: state.ended }}
-    onRestart={start} immediate={restoredEnd.current === state.startedAt} protectionHash={protectionHash} />;
+  if (state.ended) return <AnalysisReport key={state.sessionId} state={state} onRestart={() => start(state.aiConsent)} />;
 
   const locked = Boolean(state.pending || state.noticeUntil !== null);
   const shownRound = state.noticeUntil !== null ? lastRound : undefined;

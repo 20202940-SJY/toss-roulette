@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {fixture,lossFixture} from './fixtures';
+const base='http://localhost:8787';
+const post=(body:unknown,origin='http://localhost:5173')=>fetch(base+'/api/analyze-session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const config=await (await fetch(base+'/api/config')).json() as {aiEnabled:boolean};
+assert.equal(typeof config.aiEnabled,'boolean');
+const r=fixture([{}]);
+const response=await post({requestKey:r.sessionId,consent:false,record:r});
+assert.equal(response.status,200);assert.equal((await response.json() as {status:string}).status,'insufficient');
+assert.equal((await post({bad:true})).status,400);
+assert.equal((await post({},'https://untrusted.example')).status,403);
+assert.equal((await post({padding:'x'.repeat(132000)})).status,413);
+const full=lossFixture();
+const optedOut=await post({requestKey:full.sessionId,consent:false,record:full});
+assert.equal(optedOut.status,200);assert.equal((await optedOut.json() as {reasonCode:string}).reasonCode,'opt_out');
+console.log('HTTP smoke passed: config, insufficient, opt-out, invalid payload, origin and body bounds. No AI request sent.');

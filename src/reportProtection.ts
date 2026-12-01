@@ -4,9 +4,9 @@ import type { SessionData } from "./types";
 export const protectionFeatures = {
   family: {
     name: "가족 보안 지킴이",
-    detail: "가족과 함께 의심 거래 알림을 확인할 수 있어요.",
+    detail: "등록한 부모님의 의심 거래를 자녀에게 알려주는 기능이에요.",
     href: "https://toss.im/_m/P1aoWlA",
-    action: "토스에서 가족 보안 지킴이 열기",
+    action: "토스 앱에서 가족 기능 알아보기",
     guide: "https://toss.im/tossfeed/article/toss-guide-safety",
     path: "토스 앱 → 전체 → 가족 보안 지킴이 검색",
   },
