@@ -37,6 +37,13 @@ export function outcomeFor(index: number) {
   return WHEEL[OUTCOMES[index % OUTCOMES.length] - 1];
 }
 
+/** Rejection sampling avoids modulo bias. Draw exactly once for each submitted round. */
+export function randomOutcome() {
+  const value = new Uint32Array(1);
+  do { crypto.getRandomValues(value); } while (value[0] >= 4294967292);
+  return WHEEL[value[0] % 6];
+}
+
 export function balanceOptions(balance: number, amount: number, mode: Selection["mode"]) {
   const mismatch = balance - amount;
   return { match: mismatch + amount * MULTIPLIERS[mode], mismatch };

@@ -5,13 +5,19 @@ import {
   INITIAL_BALANCE,
   matches,
   NOTICE_MS,
-  outcomeFor,
+  randomOutcome,
+  WHEEL,
   SPIN_MS,
 } from "./roulette";
-import type { RoundData, Selection, SelectionMode, TerminationReason } from "./types";
+import type { RoundData, RouletteNumber, Selection, SelectionMode, TerminationReason } from "./types";
 import { nearMissDetails } from "./personaScoring";
 
 export interface SessionState {
+  sessionId: string;
+  rulesVersion: "roulette-independent-v1";
+  aiConsent: boolean;
+  visible: boolean;
+  events: BehaviorEvent[];
   startedAt: number;
   readyAt: number;
   amountInput: string;
@@ -27,15 +33,29 @@ export interface SessionState {
   ended: { reason: TerminationReason; at: number } | null;
 }
 
+export interface BehaviorEvent {
+  round: number;
+  at: number;
+  kind: "number" | "color" | "mode" | "amount" | "visibility";
+  value: number | string | boolean;
+}
+
 export type SessionAction =
   | { type: "tick" | "exit" }
   | { type: "mode"; mode: SelectionMode }
   | { type: "select"; selection: Selection }
   | { type: "amount"; input: string }
-  | { type: "confirm"; reducedMotion: boolean };
+  | { type: "confirm"; reducedMotion: boolean; outcome?: RouletteNumber }
+  | { type: "visibility"; visible: boolean }
+  | { type: "result_seen" };
 
-export function createSession(now: number): SessionState {
+export function createSession(now: number, aiConsent = false): SessionState {
   return {
+    sessionId: crypto.randomUUID(),
+    rulesVersion: "roulette-independent-v1",
+    aiConsent,
+    visible: true,
+    events: [],
     startedAt: now,
     readyAt: now,
     amountInput: "",
@@ -87,7 +107,7 @@ export function advanceSession(snapshot: SessionState, now: number): SessionStat
   if (state.noticeUntil !== null && now >= state.noticeUntil) {
     state = {
       ...state,
-      readyAt: state.noticeUntil,
+      readyAt: now,
       noticeUntil: null,
       amountInput: "",
       amountChangeCount: 0,
@@ -106,6 +126,16 @@ export function updateSession(
 ): SessionState {
   const state = advanceSession(snapshot, now);
   if (state.ended || action.type === "tick") return state;
+  if (action.type === "visibility") {
+    if (state.visible === action.visible) return state;
+    return { ...recordEvent(state, now, "visibility", action.visible), visible: action.visible };
+  }
+  if (action.type === "result_seen") {
+    if (!state.visible || state.noticeUntil === null || !state.rounds.length) return state;
+    const last = state.rounds.at(-1)!;
+    if (last.resultSeenAtMs != null) return state;
+    return { ...state, rounds: [...state.rounds.slice(0, -1), { ...last, resultSeenAtMs: now }] };
+  }
   if (action.type === "exit") return end(settlePending(state, now), "voluntary_exit", now);
   if (
     state.pending ||
@@ -117,14 +147,15 @@ export function updateSession(
 
   switch (action.type) {
     case "mode":
-      return state.mode === action.mode ? state : { ...state, mode: action.mode, selection: null };
+      return state.mode === action.mode ? state : { ...recordEvent(state, now, "mode", action.mode), mode: action.mode, selection: null };
     case "select": {
       const selection = action.selection;
       const previous = state.lastSelection;
       const changed =
         previous && (previous.mode !== selection.mode || previous.option !== selection.option);
+      if (state.selection?.mode === selection.mode && state.selection.option === selection.option) return state;
       return {
-        ...state,
+        ...recordEvent(state, now, selection.mode, selection.option),
         mode: selection.mode,
         selection,
         lastSelection: selection,
@@ -135,7 +166,7 @@ export function updateSession(
       const amount = getAmount(action.input, state.balance);
       if (amount === null || !amountChoices(state.balance).includes(amount) || state.amountInput === action.input) return state;
       return {
-        ...state,
+        ...recordEvent(state, now, "amount", amount),
         amountInput: action.input,
         amountChangeCount:
           state.amountChangeCount + (state.amountInput || state.amountChangeCount > 0 ? 1 : 0),
@@ -145,7 +176,7 @@ export function updateSession(
       const amount = getAmount(state.amountInput, state.balance);
       if (!state.selection || amount === null) return state;
       const index = state.rounds.length;
-      const outcome = outcomeFor(index);
+      const outcome = action.outcome ? WHEEL[action.outcome - 1] : randomOutcome();
       const options = balanceOptions(state.balance, amount, state.selection.mode);
       const duration = action.reducedMotion
         ? 0
@@ -165,6 +196,9 @@ export function updateSession(
         amountChangeCount: state.amountChangeCount,
         selectionChangeCount: state.selectionChangeCount,
         timestamp: new Date(now).toISOString(),
+        submittedAtMs: now,
+        controlsEnabledAtMs: state.readyAt,
+        resultSeenAtMs: null,
         modeMultiplier: state.selection.mode === "number" ? "6x" : "2x",
         expectedBalances: options,
         delta: (matches(state.selection, outcome) ? options.match : options.mismatch) - state.balance,
@@ -178,4 +212,10 @@ export function updateSession(
       );
     }
   }
+}
+
+function recordEvent(state: SessionState, now: number, kind: BehaviorEvent['kind'], value: BehaviorEvent['value']): SessionState {
+  // Over-limit records remain playable but are rejected by the analysis boundary.
+  if (state.events.length >= 601) return state;
+  return {...state, events:[...state.events, {round:state.rounds.length + 1, at:Math.max(0, now-state.startedAt), kind,value}]};
 }

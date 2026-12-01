@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { DURATION_MS, NOTICE_MS, SPIN_MS } from "./roulette";
+import { DURATION_MS, NOTICE_MS, SPIN_MS, outcomeFor } from "./roulette";
 import { advanceSession, createSession, updateSession } from "./session";
 import type { Selection } from "./types";
 
@@ -7,7 +7,7 @@ const start = 1000;
 function confirm(state: ReturnType<typeof createSession>, selection: Selection, at: number, reducedMotion = false) {
   state = updateSession(state, { type: "select", selection }, at);
   state = updateSession(state, { type: "amount", input: "500" }, at);
-  return updateSession(state, { type: "confirm", reducedMotion }, at);
+  return updateSession(state, { type: "confirm", reducedMotion, outcome: outcomeFor(state.rounds.length).number }, at);
 }
 
 let state = confirm(createSession(start), { mode: "number", option: 4 }, start + 10);

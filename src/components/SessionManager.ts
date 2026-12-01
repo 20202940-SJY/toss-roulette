@@ -8,7 +8,7 @@ import {
   type SessionState,
 } from "../session";
 
-const STORAGE_KEY = "roulette-education-session-v4";
+const STORAGE_KEY = "roulette-education-session-v5";
 
 function readState(): SessionState | null {
   try {
@@ -18,7 +18,7 @@ function readState(): SessionState | null {
     const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
       const state: SessionState = JSON.parse(stored);
-      if (Number.isFinite(state.startedAt) && Array.isArray(state.rounds))
+      if (state.rulesVersion === "roulette-independent-v1" && typeof state.sessionId === "string" && Array.isArray(state.events) && Number.isFinite(state.startedAt) && Array.isArray(state.rounds))
         return advanceSession(state, Date.now());
     }
   } catch {
@@ -60,17 +60,22 @@ export function useSessionManager({ active = true, persistent = true } = {}) {
       state.noticeUntil ?? Infinity,
     );
     const tick = () => dispatch({ type: "tick" });
+    const visibility = () => dispatch({type:"visibility",visible:!document.hidden});
     const timer = window.setTimeout(tick, Math.max(0, eventAt - Date.now()));
-    document.addEventListener("visibilitychange", tick);
+    document.addEventListener("visibilitychange", visibility);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", tick);
+      document.removeEventListener("visibilitychange", visibility);
     };
   }, [active, state?.startedAt, state?.pending, state?.noticeUntil, state?.ended, dispatch]);
 
-  const start = useCallback(() => {
+  useEffect(() => {
+    if (active && state?.noticeUntil !== null && state?.visible) dispatch({type:"result_seen"});
+  }, [active, state?.noticeUntil, state?.visible, dispatch]);
+
+  const start = useCallback((aiConsent = false) => {
     if (latest.current && !latest.current.ended) return;
-    const next = createSession(Date.now());
+    const next = createSession(Date.now(), aiConsent);
     latest.current = next;
     if (persistent) save(next);
     setState(next);

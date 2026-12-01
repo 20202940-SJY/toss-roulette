@@ -33,6 +33,9 @@ export interface RoundData {
   settledAtMs?: number;
   sincePreviousEndMs?: number | null;
   previousNearMiss?: { adjacentSector: boolean; sameColorMiss: boolean } | null;
+  submittedAtMs?: number;
+  controlsEnabledAtMs?: number;
+  resultSeenAtMs?: number | null;
 }
 
 export interface SessionData {
