@@ -12,7 +12,7 @@ Chrome viewport emulation; actual device OS/app handoff is not emulated.
 
 | Check | 360×640 | 390×844 |
 |---|---|---|
-| Start button visible | passed | layout inherited, game exercised |
+| Start button visible | passed | passed |
 | Whole wheel and submit button | passed, wheel 176×176 | passed, wheel 256×256 |
 | Submit button bounds | y=576–628 | y=780–832 |
 | Multiplier typography | ×6/×2 24px | ×6/×2 24px |
@@ -49,3 +49,5 @@ Local artifacts are under `artifacts/` (not committed): result report and mobile
 ## Final code review
 
 A fresh reviewer identified five behavioral issues and one mixed-card mismatch. All six were fixed in one pass: all terminal requests bind UUID/hash, restored visibility is synchronized before observations, held moments require available alternatives, each new participant gets fresh consent, corrupt caches return to start, and mixed cards use neutral artwork with both lessons in PNG output. Regression suite now has 24 passing tests. No deferred minor findings.
+
+Final post-fix browser pass: repeated both number and color amount→result paths at both sizes, confirmed restart returns to the start/consent flow. Verified final JPEG dimensions: game-360.jpg 360×640, game-390.jpg 390×844.
