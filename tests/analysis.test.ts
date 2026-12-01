@@ -42,3 +42,10 @@ test('inconsistent balance, unknown choices, excess events and extra personal fi
  ]){const r=lossFixture();mutate(r);assert.throws(()=>parseRecord(r));}
  assert.doesNotThrow(()=>parseRecord(lossFixture()));
 });
+
+test('no self-control praise when raising the stake was unavailable',()=>{
+ const r=fixture([{stake:5000,outcome:2},{stake:5000,outcome:4}]);
+ const obs=observe(parseRecord(r));
+ assert.equal(obs.axes.loss_chasing.opportunities,0);
+ assert.ok(!obs.evidence.some(e=>e.id==='general:1-2:held'));
+});

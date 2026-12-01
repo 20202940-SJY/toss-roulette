@@ -3,7 +3,7 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
   await document.fonts.ready;
   const illustration = card.querySelector("img, svg");
   const description = card.querySelector("[data-card-description]")?.textContent ?? "";
-  const metaphor = card.querySelector("[data-card-metaphor]")?.textContent ?? "";
+  const metaphor = [...card.querySelectorAll("[data-card-metaphor]")].map(e=>e.textContent??"").join("\n");
   if (!illustration) throw new Error("Illustration missing");
 
   const raster = illustration instanceof HTMLImageElement;
@@ -50,7 +50,10 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
     canvas.width = 780;
     context.font = `28px ${font}`;
     const lines = wrap(description, 652);
-    canvas.height = 650 + lines.length * 44;
+    context.font = `26px ${font}`;
+    const lessonLines = wrap(metaphor, 652);
+    const descriptionTop = 580 + lessonLines.length * 36;
+    canvas.height = descriptionTop + lines.length * 44 + 65;
     context.fillStyle = token("--color-report-surface");
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.textAlign = "center";
@@ -63,11 +66,11 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
     context.drawImage(image, 130, 180, 520, 332);
     context.fillStyle = token("--color-report-link");
     context.font = `600 26px ${font}`;
-    context.fillText(metaphor, 390, 551, 680);
+    lessonLines.forEach((line,i)=>context.fillText(line,390,551+i*36));
     context.fillStyle = token("--color-report-ink");
     context.textAlign = "left";
     context.font = `28px ${font}`;
-    lines.forEach((line, index) => context.fillText(line, 64, 611 + index * 44));
+    lines.forEach((line, index) => context.fillText(line, 64, descriptionTop + index * 44));
     context.fillStyle = token("--color-report-muted");
     context.font = `22px ${font}`;
     context.textAlign = "center";

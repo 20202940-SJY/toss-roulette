@@ -27,7 +27,10 @@ async function requestAnalysis(record:AnalysisRecord,consent:boolean):Promise<An
  return result;
 }
 export function useAnalysis(state:SessionState){
- const {record,valid}=useMemo(()=>{const record=toRecord(state);try{return {record:parseRecord(record),valid:true};}catch{return {record,valid:false};}},[state]);
+ const {record,valid}=useMemo(()=>{
+  try{return {record:parseRecord(toRecord(state)),valid:true};}
+  catch{return {record:{sessionId:state.sessionId,rulesVersion:'roulette-independent-v1',generation:'independent-v1',endedAt:0,endReason:'voluntary_exit',rounds:[],events:[]} as AnalysisRecord,valid:false};}
+ },[state]);
  const observations=useMemo(()=>observe(record),[record]);
  const [result,setResult]=useState<AnalysisResult|null>(null);
  useEffect(()=>{

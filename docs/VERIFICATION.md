@@ -2,7 +2,7 @@
 
 ## Automated domain and server checks
 
-`npm run check`: 17 tests passed, TypeScript type check passed, Vite production build passed. Cases cover exact-once settlement, hidden result observations, real controls-available timing, six-type eligibility, insufficient evidence, invalid balance/events/enums, duplicated concurrent AI requests, key/hash conflict, invented model evidence, opt-out, timeout, expired cache keys, budget cap and stale response binding. Legacy Figma regression checks remain included.
+`npm run check`: 24 tests passed, TypeScript type check passed, Vite production build passed. Cases cover exact-once settlement, hidden result observations, real controls-available timing, six-type eligibility, insufficient evidence, invalid balance/events/enums, duplicated concurrent AI requests, key/hash conflict, invented model evidence, opt-out, timeout, expired cache keys, budget cap and stale response binding. Legacy Figma regression checks remain included.
 
 Real HTTP checks: `node --import tsx tests/http.smoke.ts` against port 8787. Config, insufficient and opt-out responses, invalid request 400, foreign Origin 403, oversized body 413. No external AI request is made.
 
@@ -22,7 +22,7 @@ Chrome viewport emulation; actual device OS/app handoff is not emulated.
 | Early exit / restart | passed | passed |
 | Time expiry → report | passed | unit coverage |
 
-Result image is centered without clipping or overlapping text. Five-round neutral report verified at 390×844. Details default closed; opening shows six observation axes and two moments. Selecting an axis, opening More, and returning preserves expanded state, selected axis and scroll position. New session resets these.
+Result image is centered without clipping or overlapping text. Five-round neutral report verified at 390×844. A spinning round survived reload and produced exactly two total rounds after the second submission. Details default closed; opening shows six observation axes and two moments. Selecting an axis, opening More, and returning preserves expanded state, selected axis and scroll position. New session resets these and returns to the start screen for fresh consent.
 
 ## PNG save
 
@@ -45,3 +45,7 @@ Live OpenAI call is pending server key configuration. Structured output/provider
 ## Screenshots
 
 Local artifacts are under `artifacts/` (not committed): result report and mobile flow captures. Browser viewport screenshots from this Chrome setup sometimes showed a scaled frame; full-page captures and DOM bounding boxes were used to confirm actual viewport layout.
+
+## Final code review
+
+A fresh reviewer identified five behavioral issues and one mixed-card mismatch. All six were fixed in one pass: all terminal requests bind UUID/hash, restored visibility is synchronized before observations, held moments require available alternatives, each new participant gets fresh consent, corrupt caches return to start, and mixed cards use neutral artwork with both lessons in PNG output. Regression suite now has 24 passing tests. No deferred minor findings.

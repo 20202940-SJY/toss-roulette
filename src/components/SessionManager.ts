@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {restoreSession,observeDocument} from "../sessionStorage";
 import { DURATION_MS } from "../roulette";
 import {
   advanceSession,
@@ -17,9 +18,7 @@ function readState(): SessionState | null {
     if (navigation?.type !== "reload" && navigation?.type !== "back_forward") return null;
     const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
-      const state: SessionState = JSON.parse(stored);
-      if (state.rulesVersion === "roulette-independent-v1" && typeof state.sessionId === "string" && Array.isArray(state.events) && Number.isFinite(state.startedAt) && Array.isArray(state.rounds))
-        return advanceSession(state, Date.now());
+      return restoreSession(stored,Date.now(),!document.hidden);
     }
   } catch {
     // Run in memory when session storage is unavailable.
@@ -70,8 +69,11 @@ export function useSessionManager({ active = true, persistent = true } = {}) {
   }, [active, state?.startedAt, state?.pending, state?.noticeUntil, state?.ended, dispatch]);
 
   useEffect(() => {
-    if (active && state?.noticeUntil !== null && state?.visible) dispatch({type:"result_seen"});
-  }, [active, state?.noticeUntil, state?.visible, dispatch]);
+    const current=latest.current;
+    if (!active || !current || current.ended) return;
+    const next=observeDocument(current,Date.now(),!document.hidden);
+    if(next!==current){latest.current=next;if(persistent)save(next);setState(next);}
+  }, [active, persistent, state?.noticeUntil, state?.visible]);
 
   const start = useCallback((aiConsent = false) => {
     if (latest.current && !latest.current.ended) return;
@@ -81,5 +83,11 @@ export function useSessionManager({ active = true, persistent = true } = {}) {
     setState(next);
   }, [persistent]);
 
-  return { state, dispatch, start };
+  const reset = useCallback(() => {
+    latest.current=null;
+    if(persistent)save(null);
+    setState(null);
+  },[persistent]);
+
+  return { state, dispatch, start, reset };
 }

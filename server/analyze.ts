@@ -12,14 +12,14 @@ export function createAnalyzer({enabled,store,provider,model='gpt-6.2-sol',timeo
   if(record.sessionId!==req.requestKey)throw new Error('key conflict');
   const hash=createHash('sha256').update(stableJson(record)).digest('hex'),obs=observe(record);
   const fallback=(status:'insufficient'|'unavailable',reason:string)=>localResult(record.sessionId,hash,status,reason);
-  if(obs.totalRounds<5||!obs.candidates.length)return fallback('insufficient','insufficient_evidence');
-  if(!req.consent||!enabled)return fallback('unavailable',!req.consent?'opt_out':'disabled');
   let claim=await store.claim(req.requestKey,hash);
   const waitEnd=Date.now()+Math.min(timeoutMs+500,10500);
   while(claim.status==='pending'&&Date.now()<waitEnd){await new Promise(r=>setTimeout(r,30));claim=await store.claim(req.requestKey,hash);}
   if(claim.status==='conflict')throw new Error('key conflict');
   if(claim.status==='cached')return claim.result;
   if(claim.status!=='acquired')return fallback('unavailable',claim.status);
+  if(obs.totalRounds<5||!obs.candidates.length){const result=fallback('insufficient','insufficient_evidence');await store.finish(req.requestKey,result);return result;}
+  if(!req.consent||!enabled){const result=fallback('unavailable',!req.consent?'opt_out':'disabled');await store.finish(req.requestKey,result);return result;}
   let result:AnalysisResult;
   if(!await store.budget(req.requestKey)){result=fallback('unavailable','budget');await store.finish(req.requestKey,result);return result;}
   const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;

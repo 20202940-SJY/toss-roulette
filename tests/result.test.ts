@@ -16,3 +16,9 @@ test('neutral reports never invent a type; summaries use observed records only',
  assert.match(resultDescription(valid,obs),/^이번 체험에서는 1회 불일치 뒤 2회에 가상 금액을 높였어요/);
  assert.equal(featureForType('loss_chasing'),'allowance');assert.equal(featureForType('pattern_belief'),'alert');assert.equal(featureForType('sensation_seeking'),'alert');
 });
+
+test('mixed report has neutral art and both lessons in presentation',async()=>{
+ const {presentation}=await import('../src/domain/presentation');
+ const mixed={...base,status:'mixed' as const,typeIds:['loss_chasing' as const,'reward_escalation' as const]};
+ const view=presentation(mixed,obs);assert.equal(view.imageId,'neutral');assert.equal(view.lessons.length,2);assert.match(view.lessons[1],/지속적인 성공/);
+});

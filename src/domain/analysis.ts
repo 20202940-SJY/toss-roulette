@@ -15,12 +15,13 @@ export function observe(r:AnalysisRecord):Observations {
   if(prev && prev.resultSeenAt!==null && prev.resultSeenAt<=current.controlsEnabledAt){
    const type=prev.after<prev.before?'loss_chasing':'reward_escalation';
    const raised=current.stake>prev.stake;
-   if(amountChoices(current.before).some(a=>a<=current.before&&a>prev.stake)){
+   const canRaise=amountChoices(current.before).some(a=>a<=current.before&&a>prev.stake);
+   if(canRaise){
     axes[type].opportunities++;
     if(raised){axes[type].count++;add(type,[prev.id,current.id],'shaken',`${prev.id}회 ${type==='loss_chasing'?'불일치':'일치'} 뒤 ${current.id}회에 가상 금액을 높였어요.`);}
     else add(type,[prev.id,current.id],'counter',`${prev.id}회 결과 뒤 가상 금액을 높이지 않았어요.`);
    }
-   if(prev.after<prev.before&&!raised)add(null,[prev.id,current.id],'held',`${prev.id}회 불일치 뒤에도 가상 금액을 높이지 않았어요.`);
+   if(canRaise&&prev.after<prev.before&&!raised)add(null,[prev.id,current.id],'held',`${prev.id}회 불일치 뒤에도 가상 금액을 높이지 않았어요.`);
    const start=Math.max(prev.resultSeenAt,current.controlsEnabledAt);
    if(current.submittedAt<=45000 && visibleThroughout(r,start,current.submittedAt)){
     axes.impulse_reaction.opportunities++;

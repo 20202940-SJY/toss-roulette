@@ -16,12 +16,12 @@ export default function App() {
   return <SessionFlow {...session} />;
 }
 
-function SessionFlow({ state, dispatch, start }: ReturnType<typeof useSessionManager>) {
+function SessionFlow({ state, dispatch, start, reset }: ReturnType<typeof useSessionManager>) {
   const phase = !state ? "intro" : state.ended ? "report" : "game";
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [phase]);
   if (!state) return <StartScreen onStart={start} />;
   const lastRound = state.rounds[state.rounds.length - 1];
-  if (state.ended) return <AnalysisReport key={state.sessionId} state={state} onRestart={() => start(state.aiConsent)} />;
+  if (state.ended) return <AnalysisReport key={state.sessionId} state={state} onRestart={reset} />;
 
   const locked = Boolean(state.pending || state.noticeUntil !== null);
   const shownRound = state.noticeUntil !== null ? lastRound : undefined;

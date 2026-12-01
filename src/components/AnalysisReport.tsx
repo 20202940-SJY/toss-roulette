@@ -2,7 +2,8 @@ import {useEffect,useLayoutEffect,useRef,useState,type MouseEvent} from 'react';
 import type {SessionState} from '../session';
 import {useAnalysis} from '../useAnalysis';
 import {TYPES,type TypeId} from '../domain/catalog';
-import {featureForType,resultTitle,resultDescription} from '../domain/result';
+import {presentation} from '../domain/presentation';
+import {featureForType} from '../domain/result';
 import {AnalysisRadar} from './AnalysisRadar';
 import {ProtectionFeature} from './ProtectionFeature';
 import {savePersonaCard} from '../savePersonaCard';
@@ -18,7 +19,7 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
  function back(){if(history.state?.rouletteProtection)history.back();else{history.replaceState(null,'',location.pathname+location.search);setMore(false);}}
  function restart(){history.replaceState(null,'',location.pathname);onRestart();}
  if(!result)return <main className="grid min-h-dvh place-items-center bg-report-bg px-6 text-report-ink scheme-light"><div role="status" className="text-center"><div className="mx-auto mb-4 size-9 animate-spin motion-reduce:animate-none rounded-full border-2 border-report-line border-t-report-link"/><h1 className="text-xl font-bold">선택 기록을 살펴보고 있어요</h1><p className="mt-2 text-sm text-report-muted">잠시만 기다려 주세요.</p></div></main>;
- const title=resultTitle(result),description=resultDescription(result,observations),primary=result.typeIds[0],feature=featureForType(primary);
+ const {title,description,imageId,lessons}=presentation(result,observations),primary=result.typeIds[0],feature=featureForType(primary);
  const reason=primary?TYPES[primary].reason:'송금 전에 도박 의심 계좌 알림을 확인하는 방법을 알아보세요.';
  const moment=(role:'shaken'|'held')=>observations.evidence.find(e=>e.id===result.momentRefs[role])??observations.evidence.find(e=>e.role===role);
  const save=async()=>{if(!card.current||saving)return;setSaving(true);try{await savePersonaCard(card.current,title);setSaveStatus('이미지를 저장했어요. 다운로드 항목을 확인해 주세요.');}catch{setSaveStatus('이미지를 저장하지 못했어요. 다시 눌러 주세요.');}finally{setSaving(false);}};
@@ -29,10 +30,10 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
     <section className="rounded-3xl border border-report-line bg-white px-4 pt-4 pb-3">
      <div ref={card}><p className="text-xs font-semibold text-report-link">이번 체험에서 닮은 유형</p><h1 className="mt-1 text-[25px] font-bold leading-tight tracking-tight">{title}</h1>
       <div className="mx-auto my-3 flex h-[150px] w-[224px] min-[375px]:h-[155px] min-[375px]:w-[232px] max-w-full items-center justify-center">
-       {imageFailed?<PersonaIllustration persona="observer"/>:<img src={`/personas/${primary??'neutral'}.png`} width="1024" height="683" className="h-full w-full object-contain" onError={()=>setImageFailed(true)} alt={primary?`${TYPES[primary].name}을 표현한 둥근 캐릭터`:'기록을 차분하게 돌아보는 캐릭터'}/>}
+       {imageFailed?<PersonaIllustration persona="observer"/>:<img src={`/personas/${imageId}.png`} width="1024" height="683" className="h-full w-full object-contain" onError={()=>setImageFailed(true)} alt={imageId==='neutral'?'기록을 차분하게 돌아보는 캐릭터':`${title}을 표현한 둥근 캐릭터`}/>}
       </div>
       <p data-card-description className="text-sm leading-[1.7] break-keep">{description}</p>
-      {result.typeIds.map((id:TypeId)=><p key={id} data-card-metaphor className="mt-2 text-sm font-semibold leading-6 text-report-link">{TYPES[id].lesson}</p>)}
+      {lessons.map((lesson,i)=><p key={i} data-card-metaphor className="mt-2 text-sm font-semibold leading-6 text-report-link">{lesson}</p>)}
       <p className="mt-3 text-[11px] leading-5 text-report-muted">이번 선택 기록으로 살펴본 교육용 결과예요.<br/>실제 성향이나 중독 위험을 진단하지 않아요.</p>
      </div>
      <button className="report-secondary mt-3" disabled={saving} onClick={()=>void save()}>{saving?'이미지 준비 중…':'↓ 성향 카드 이미지 저장'}</button>
