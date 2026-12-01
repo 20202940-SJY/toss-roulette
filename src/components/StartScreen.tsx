@@ -1,0 +1,65 @@
+import { useState } from "react";
+import { IntroRouletteArt } from "./IntroRouletteArt";
+
+const particles = [
+  [8, 12, 5, .24], [27, 7, 4, .28], [69, 9, 6, .22], [89, 17, 5, .46],
+  [14, 33, 7, .22], [79, 30, 4, .36], [93, 40, 8, .2], [6, 52, 5, .4],
+  [23, 45, 4, .25], [73, 47, 6, .3], [87, 61, 5, .4], [12, 72, 9, .22],
+  [35, 76, 4, .3], [68, 73, 5, .2], [91, 82, 7, .24], [49, 4, 4, .3],
+  [44, 40, 5, .2], [57, 85, 4, .22],
+];
+
+export function StartScreen({ onStart }: { onStart: () => void }) {
+  const [backNotice, setBackNotice] = useState(false);
+  const goBack = () => {
+    if (window.history.length > 1) window.history.back();
+    else setBackNotice(true);
+  };
+  return (
+    <main className="min-h-dvh bg-linear-to-b from-[#1B2A4A] to-[#0E1628] font-[Pretendard,sans-serif] text-white">
+      <div className="relative mx-auto grid min-h-dvh w-full max-w-phone grid-rows-[auto_1fr_auto] overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {particles.map(([x, y, size, opacity], index) => (
+            <span key={index} className="absolute rounded-full bg-white"
+              style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, opacity, filter: index % 3 === 0 ? "blur(2px)" : "blur(.4px)" }} />
+          ))}
+        </div>
+        <div className="relative px-3 pt-[max(48px,env(safe-area-inset-top))] [@media(max-height:700px)]:pt-4">
+          <button type="button" onClick={goBack} aria-label="뒤로 가기"
+            className="grid size-11 cursor-pointer place-items-center rounded-xl text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m14.5 5-7 7 7 7" />
+            </svg>
+          </button>
+        </div>
+        <div className="relative flex min-w-0 flex-col items-center px-5 pb-6 pt-7 text-center [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-3">
+          <p className="text-sm font-medium text-white/70">청소년 도박 예방 교육</p>
+          <h1 className="mt-2 flex flex-col gap-1 text-[28px] font-bold leading-tight tracking-tight [@media(max-height:700px)]:text-2xl">
+            <span className="text-[#A9B8D6]">나의 도박 성향</span>
+            <span>테스트</span>
+          </h1>
+          <p className="mt-4 text-[15px] leading-[1.5] font-normal text-white/60 [@media(max-height:700px)]:text-sm">
+            60초 동안 가상 룰렛을 돌려요.<br />
+            체험이 끝나면 내가 어떤 선택을 했는지<br className="min-[410px]:hidden" /> 볼 수 있어요.
+          </p>
+          <div className="mt-9 size-[240px] shrink-0 [@media(max-height:700px)]:mt-2 [@media(max-height:700px)]:size-[160px]">
+            <IntroRouletteArt />
+          </div>
+          <div className="mt-6 flex items-center justify-center gap-1.5 text-[13px] leading-5 text-white/50 [@media(max-height:700px)]:mt-3">
+            <svg aria-hidden="true" className="size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+              <circle cx="10" cy="10" r="7.25" /><path d="M10 6v4l2.5 1.5" />
+            </svg>
+            <p>체험 시간 60초 · 실제 돈은 사용하지 않아요.</p>
+          </div>
+          {backNotice && <p role="status" className="mt-2 text-xs text-white/70">처음 화면이에요. 창을 닫으면 나갈 수 있어요.</p>}
+        </div>
+        <footer className="relative px-5 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3">
+          <button type="button" onClick={onStart}
+            className="h-14 w-full cursor-pointer rounded-2xl bg-[#3182F6] px-4 text-[17px] font-semibold text-white hover:bg-[#2272E3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            테스트 시작하기
+          </button>
+        </footer>
+      </div>
+    </main>
+  );
+}
