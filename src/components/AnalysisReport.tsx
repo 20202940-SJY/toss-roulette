@@ -19,7 +19,7 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
  function restart(){navigation.restart();onRestart();}
  if(!result)return <main className="grid min-h-dvh place-items-center bg-report-bg px-6 text-report-ink scheme-light"><div role="status" className="text-center"><div className="mx-auto mb-4 size-9 animate-spin motion-reduce:animate-none rounded-full border-2 border-report-line border-t-report-link"/><h1 className="text-xl font-bold">선택 기록을 살펴보고 있어요</h1><p className="mt-2 text-sm text-report-muted">잠시만 기다려 주세요.</p></div></main>;
  const {title,description,imageId,lessons}=presentation(result,observations),primary=result.typeIds[0],feature=featureForType(primary);
- const reason=primary?TYPES[primary].reason:'송금 전에 도박 의심 계좌 알림을 확인하는 방법을 알아보세요.';
+ const reason=primary?TYPES[primary].reason:'송금 단계에서 의심 계좌 알림이 어떻게 표시되는지 알아보세요.';
  const moment=(role:'shaken'|'held')=>observations.evidence.find(e=>e.id===result.momentRefs[role])??observations.evidence.find(e=>e.role===role);
  const save=async()=>{if(!card.current||saving)return;setSaving(true);try{await savePersonaCard(card.current,title);setSaveStatus('이미지를 저장했어요. 다운로드 항목을 확인해 주세요.');}catch{setSaveStatus('이미지를 저장하지 못했어요. 다시 눌러 주세요.');}finally{setSaving(false);}};
  return <>

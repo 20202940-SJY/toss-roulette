@@ -14,6 +14,24 @@ import {TOSS_CATALOG} from '../src/toss/links';
 import {renderToStaticMarkup} from 'react-dom/server';
 
 const storageModule=await import('../src/toss/reportViewState').catch(()=>null);
+test('an iPhone alert recommendation visibly separates app entry from the campaign guide',()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+ Object.defineProperty(globalThis,'navigator',{value:{userAgent:'iPhone',platform:'iPhone',maxTouchPoints:5},configurable:true});
+ const dom=new JSDOM(renderToStaticMarkup(createElement(ProtectionFeature,{id:'alert',reason:'이번 선택에서 잠시 멈춰 보는 데 도움이 돼요.'})));
+ try{
+  const doc=dom.window.document,primary=doc.querySelector<HTMLAnchorElement>('a.report-primary');
+  assert.equal(primary?.href,'https://toss.im/_m/zdUgXycm');
+  assert.match(primary?.textContent??'',/토스 앱 열기/);
+  const guide=doc.querySelector<HTMLAnchorElement>('a[href="https://toss.im/stop-gambling"]');
+  assert.ok(guide);assert.equal(guide.closest('details'),null,'Guide must remain visible beside the app action');
+  assert.match(guide.textContent??'',/안내 보기/);
+  assert.match(doc.body.textContent??'',/송금하려 할 때/,'Recommendation reasons must not hide when the automatic alert appears');
+  assert.match(doc.body.textContent??'',/설치 안내/,'App entry must disclose the official installation fallback');
+  assert.notEqual(primary?.target,'_blank');
+ }finally{
+  dom.window.close();if(original)Object.defineProperty(globalThis,'navigator',original);else delete (globalThis as any).navigator;
+ }
+});
 test('verified feature and general app buttons use distinct truthful links with fallback help',()=>{
  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator');
  const familyProof=TOSS_CATALOG.features.family.app!.verified,homeProof=TOSS_CATALOG.home.verified;

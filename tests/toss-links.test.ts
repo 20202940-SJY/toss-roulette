@@ -4,7 +4,7 @@ import type {TossCatalog} from '../src/toss/links';
 // Catches claiming a destination that was never verified for the visitor's OS.
 const module = await import('../src/toss/resolveAction').catch(() => null);
 const data = await import('../src/toss/links').catch(() => null);
-test('unverified app candidates never become public app actions', () => {
+test('unverified candidates cannot claim app destinations; iOS alert can offer the official entry link', () => {
   assert.ok(module && data, 'Missing Toss link resolver');
   const catalog:TossCatalog=structuredClone(data.TOSS_CATALOG);
   catalog.home.verified={};
@@ -12,9 +12,31 @@ test('unverified app candidates never become public app actions', () => {
   for (const os of ['ios','android','desktop','unknown'] as const) {
     for (const id of ['family','allowance','alert','report'] as const) {
       const result = module.resolveTossAction(id, os, catalog);
+      if(id==='alert'&&os==='ios'){
+        assert.equal(result.primary.kind,'app-entry');
+        assert.equal(result.primary.href,'https://toss.im/_m/zdUgXycm');
+        assert.equal(result.primary.label,'토스 앱 열기');
+        assert.equal(result.guideUrl,'https://toss.im/stop-gambling');
+        assert.deepEqual(catalog.home.verified,{},'Offering an official entry must not invent device proof');
+        continue;
+      }
       assert.match(result.primary.kind, /^web-/);
       assert.equal(result.appAction, null);
     }
+  }
+});
+test('the iOS alert entry requires an official home URL and official source',()=>{
+  assert.ok(module&&data);
+  for(const mutate of [
+    (c:TossCatalog)=>{c.home.url='https://toss.im.evil.example/open';},
+    (c:TossCatalog)=>{c.home.sourceUrl=null;},
+    (c:TossCatalog)=>{c.home.sourceUrl='https://evil.example/';},
+    (c:TossCatalog)=>{c.home.expectedDestination='app-feature';},
+  ]){
+    const catalog:TossCatalog=structuredClone(data.TOSS_CATALOG);
+    catalog.home.verified={};mutate(catalog);
+    assert.equal(module.resolveTossAction('alert','ios',catalog).primary.kind,'web-guide');
+    assert.equal(module.resolveTossAction('alert','ios',catalog).appAction,null);
   }
 });
 test('OS-specific verification and home fallback determine truthful buttons', () => {

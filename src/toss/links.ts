@@ -17,6 +17,7 @@ export interface TossFeature {
   id: FeatureId;
   name: string;
   detail: string;
+  usageNote?: string;
   guideUrl: string;
   guideLabel: string;
   webKind: 'web-guide' | 'web-report';
@@ -29,7 +30,8 @@ export interface TossCatalog {
 }
 
 // Source confirmation and device confirmation are deliberately separate.
-// Never promote these candidates from a browser user-agent or a redirect alone.
+// A generic official app entry is not proof of home or feature arrival.
+// Never promote device verification from a browser user-agent or redirect alone.
 export const TOSS_CATALOG: TossCatalog = {
   home: {
     url: 'https://toss.im/_m/zdUgXycm', sourceUrl: 'https://toss.im/',
@@ -51,7 +53,8 @@ export const TOSS_CATALOG: TossCatalog = {
     },
     alert: {
       id:'alert',name:'도박 의심 계좌 송금 알림',detail:'도박 의심 계좌로 송금하려 할 때 토스가 알려줘요.',
-      guideUrl:'https://toss.im/stop-gambling',guideLabel:'송금 알림 알아보기',webKind:'web-guide',instructions:[],
+      usageNote:'이 알림은 토스가 의심 계좌로 판단한 곳에 송금하려 할 때 표시돼요.',
+      guideUrl:'https://toss.im/stop-gambling',guideLabel:'송금 알림 안내 보기',webKind:'web-guide',instructions:[],
     },
     report: {
       id:'report',name:'불법도박 계좌 신고',detail:'불법도박에 쓰이는 것으로 의심되는 토스뱅크 계좌를 신고할 수 있어요.',
