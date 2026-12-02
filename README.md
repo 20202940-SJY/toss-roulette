@@ -9,8 +9,8 @@ Node.js 24.x (검증 버전 24.14.1).
 공개 저장소이므로 로그인이나 초대 없이 소스를 복제할 수 있습니다.
 
 ```sh
-git clone https://github.com/20202940-SJY/zzangtomo.git
-cd zzangtomo
+git clone https://github.com/20202940-SJY/toss-roulette.git
+cd toss-roulette
 ```
 
 ```sh
