@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+
+test('decorations stop for reduced motion or a hidden page and release their listeners', async () => {
+  const dom = new JSDOM('<!doctype html><div id="test"></div>', {url:'https://example.test'});
+  Object.assign(globalThis, {window:dom.window, document:dom.window.document, IS_REACT_ACT_ENVIRONMENT:true});
+  let reduced = true;
+  let hidden = false;
+  const mediaListeners = new Set<() => void>();
+  Object.defineProperty(dom.window.document, 'hidden', {configurable:true,get:()=>hidden});
+  Object.defineProperty(dom.window, 'matchMedia', {value:()=>({get matches(){return reduced},addEventListener:(_e:string,fn:()=>void)=>mediaListeners.add(fn),removeEventListener:(_e:string,fn:()=>void)=>mediaListeners.delete(fn)})});
+  let Component: typeof import('../src/components/ArcadeAtmosphere').ArcadeAtmosphere | undefined;
+  try { Component = (await import('../src/components/ArcadeAtmosphere')).ArcadeAtmosphere; } catch {}
+  assert.equal(typeof Component, 'function', 'Missing read-only arcade atmosphere layer');
+  const root=createRoot(document.getElementById('test')!);
+  await act(async()=>root.render(createElement(Component!)));
+  const layer=()=>document.querySelector('[data-arcade-atmosphere]')!;
+  assert.equal(layer().getAttribute('aria-hidden'),'true');
+  assert.equal((layer() as HTMLElement).style.pointerEvents,'none');
+  assert.equal(layer().getAttribute('data-motion'),'false');
+  assert.equal(document.querySelector('[data-arcade-particles]'),null);
+  reduced=false;
+  await act(async()=>{mediaListeners.forEach(fn=>fn())});
+  assert.equal(layer().getAttribute('data-motion'),'true');
+  assert.ok(document.querySelector('[data-arcade-particles]'));
+  reduced=true;
+  await act(async()=>{mediaListeners.forEach(fn=>fn())});
+  assert.equal(layer().getAttribute('data-motion'),'false');
+  assert.equal(document.querySelector('[data-arcade-particles]'),null);
+  reduced=false;
+  await act(async()=>{mediaListeners.forEach(fn=>fn())});
+  assert.equal(layer().getAttribute('data-motion'),'true');
+  assert.equal(document.querySelector('.arcade-entry-coins'),null);
+  hidden=true;
+  await act(async()=>document.dispatchEvent(new dom.window.Event('visibilitychange')));
+  assert.equal(layer().getAttribute('data-motion'),'false');
+  assert.equal(document.querySelector('[data-arcade-particles]'),null);
+  await act(async()=>root.unmount());
+  assert.equal(mediaListeners.size,0);
+  dom.window.close();
+});

@@ -14,6 +14,7 @@ test('a new participant can opt out instead of inheriting the previous AI consen
  const getEntries=performance.getEntriesByType;
  performance.getEntriesByType=(()=>[{type:'reload'}]) as any;
  dom.window.scrollTo=()=>{};
+ Object.defineProperty(dom.window,'matchMedia',{value:()=>({matches:false,addEventListener(){},removeEventListener(){}})});
  dom.window.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  const realFetch=globalThis.fetch;globalThis.fetch=async()=>new Response(JSON.stringify({aiEnabled:true}),{headers:{'Content-Type':'application/json'}});
  const now=Date.now();let state=createSession(now-1000,true);state=updateSession(state,{type:'exit'},now);

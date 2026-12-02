@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict';
 import {fixture,lossFixture} from './fixtures';
-const base='http://localhost:8787';
-const post=(body:unknown,origin='http://localhost:5173')=>fetch(base+'/api/analyze-session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const base=process.env.SMOKE_BASE_URL||'http://localhost:8787';
+const appOrigin=process.env.SMOKE_APP_ORIGIN||'http://localhost:5173';
+const post=(body:unknown,origin=appOrigin)=>fetch(base+'/api/analyze-session',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const health=await fetch(base+'/api/health');
+assert.equal(health.status,200);
+assert.equal(health.headers.get('referrer-policy'),'no-referrer');
+const page=await fetch(base+'/');
+assert.equal(page.status,200);
+assert.match(page.headers.get('content-type')??'',/^text\/html/);
+const html=await page.text();
+for(const path of html.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g))assert.equal((await fetch(base+path[1])).status,200);
+const cloud=await fetch(base+'/arcade-clouds.jpg');
+assert.equal(cloud.status,200);
+assert.equal(cloud.headers.get('content-type'),'image/jpeg');
+const jpeg=new Uint8Array(await cloud.arrayBuffer());
+assert.deepEqual([...jpeg.slice(0,3)],[255,216,255]);
 const config=await (await fetch(base+'/api/config')).json() as {aiEnabled:boolean};
 assert.equal(typeof config.aiEnabled,'boolean');
 const r=fixture([{}]);r.sessionId=crypto.randomUUID();
@@ -13,4 +27,9 @@ assert.equal((await post({padding:'x'.repeat(132000)})).status,413);
 const full=lossFixture();full.sessionId=crypto.randomUUID();
 const optedOut=await post({requestKey:full.sessionId,consent:false,record:full});
 assert.equal(optedOut.status,200);assert.equal((await optedOut.json() as {reasonCode:string}).reasonCode,'opt_out');
-console.log('HTTP smoke passed: config, insufficient, opt-out, invalid payload, origin and body bounds. No AI request sent.');
+if(!config.aiEnabled){
+ const disabled=lossFixture();disabled.sessionId=crypto.randomUUID();
+ const fallback=await post({requestKey:disabled.sessionId,consent:true,record:disabled});
+ assert.equal(fallback.status,200);assert.equal((await fallback.json() as {reasonCode:string}).reasonCode,'disabled');
+}
+console.log('HTTP smoke passed: HTML/assets/JPEG, privacy header, config, insufficient, opt-out, disabled fallback when applicable, invalid payload, origin and body bounds. No AI request sent.');

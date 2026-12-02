@@ -1,4 +1,5 @@
 import { useLayoutEffect, type FormEvent } from "react";
+import { ArcadeAtmosphere } from "./components/ArcadeAtmosphere";
 import { AnalysisReport } from "./components/AnalysisReport";
 import { BalanceControls, BalanceStatus } from "./components/BalanceControls";
 import { Header } from "./components/Header";
@@ -55,7 +56,8 @@ function SessionFlow({ state, dispatch, start, reset }: ReturnType<typeof useSes
   const exit = () => dispatch({ type: "exit" });
 
   return (
-    <main className="bg-app text-ink">
+    <main className="arcade-game bg-app text-ink" data-spinning={Boolean(state.pending)}>
+      <ArcadeAtmosphere />
       <RoundEffects round={lastRound} showResult={Boolean(shownRound)} />
       <div className="page-enter mx-auto flex min-h-dvh w-full max-w-phone flex-col">
         <Header onEnd={exit} />
@@ -66,6 +68,7 @@ function SessionFlow({ state, dispatch, start, reset }: ReturnType<typeof useSes
         >
           <BalanceStatus balance={state.balance} startedAt={state.startedAt} />
           <RouletteWheel
+            arcade
             resultNumber={outcome?.number ?? null}
             roundNumber={state.rounds.length + Number(Boolean(state.pending))}
             spinDuration={state.pending?.duration ?? 0}

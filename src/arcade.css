@@ -1,0 +1,117 @@
+/* Blue Storm: game-only presentation. No selectors escape .arcade-game. */
+.arcade-game {
+  --color-app: #030c1a; --color-surface: #101e31; --color-recess: #071321;
+  --color-line: #34516d; --color-rim: #6f8caa; --color-ink: #f3f8ff;
+  --color-muted: #a5b8cd; --color-selection: #80e9ff; --color-accent: #087dff;
+  --color-roulette-red: #dd344c; --color-roulette-black: #202d40;
+  position: relative; isolation: isolate; min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 30%, #10325a 0, #030c1a 65%);
+}
+.arcade-game > .page-enter { position: relative; z-index: 2; height: 100dvh; min-height: 600px; max-width: 430px; }
+.arcade-game header { flex-shrink: 0; z-index: 8; background: #031020ba; border-color: #67caff35; }
+.arcade-game header h1 { font-weight: 800; letter-spacing: -.4px; }
+.arcade-game header button { color: #bacfe4; }
+.arcade-game #experience-info { background: #10213a; border: 1px solid #7ac9f6; }
+.arcade-game #roulette-round { min-height: 0; gap: clamp(8px, 1.5dvh, 13px); padding: 9px 16px max(14px, env(safe-area-inset-bottom)); }
+.arcade-game section[aria-label="가상 잔액과 체험 시간"] {
+  flex-shrink: 0; position: relative; padding: 10px 14px 9px;
+  border-radius: 11px; border: 1px solid #7898b7;
+  background: linear-gradient(145deg, #20374f 0, #0a172b 45%, #050e1c);
+  box-shadow: inset 0 2px 0 #b4e8ff45, inset 0 -3px 0 #02060e, 0 3px 0 #020814, 0 0 18px #008dff20;
+}
+.arcade-game section[aria-label="가상 잔액과 체험 시간"]::before { content:""; position:absolute; pointer-events:none; top:-1px; left:25%; width:50%; height:2px; background:linear-gradient(90deg,transparent,#7feaff,transparent); box-shadow:0 0 10px #00bfff; }
+.arcade-game .time-track { height:3px; margin-top:7px; background:#1e354d; }
+.arcade-game .time-track::-webkit-progress-bar { background:#1e354d; }
+.arcade-game .time-track::-webkit-progress-value { background:linear-gradient(90deg,#009fff,#8cf5ff); box-shadow:0 0 7px #00ccff; }
+.arcade-game .time-track::-moz-progress-bar { background:#73eaff; }
+.arcade-game .arcade-wheel-stage { position:relative; flex:1 1 0; min-height:0; padding:10px 0 4px; gap:7px; }
+.arcade-game .arcade-wheel-stage > svg { position:relative; z-index:1; width:min(100%, 310px, calc(100dvh - 450px)); min-width:160px; overflow:visible; filter:drop-shadow(0 14px 10px #000c) drop-shadow(0 0 15px #0088ff40); }
+.arcade-game .arcade-wheel-stage::after { content:""; pointer-events:none; position:absolute; z-index:0; width:65%; height:18px; left:17.5%; bottom:calc(50% - min(155px, (100dvh - 450px)/2) + 18px); border-radius:50%; background:radial-gradient(ellipse,#57dfff66,#008cff55 25%,#00b5ff11 60%,transparent 70%); box-shadow:0 0 18px #0088ff35; }
+.arcade-game .arcade-wheel-stage p { max-width:100%; min-height:20px; margin:0; padding:2px 7px; background:#020c1e7a; border-radius:8px; text-shadow:0 1px 5px #000; font-size:13px; line-height:18px; }
+.arcade-game .arcade-wheel-stage text { font-weight:850; paint-order:stroke fill; stroke:#0006; stroke-width:.5px; }
+.arcade-game .arcade-wheel-lights { filter:drop-shadow(0 0 3px #12c9ff); }
+.arcade-game[data-spinning="true"] .arcade-wheel-lights { animation:arcade-rim-race 360ms linear infinite; }
+.arcade-game .arcade-wheel-reflection { animation:arcade-rim-reflection 9100ms linear infinite; }
+.arcade-game [data-selected="true"] > .wheel-selection { filter:drop-shadow(0 0 2px #4bdcff); }
+.arcade-game section[aria-label="룰렛 선택"] { flex-shrink:0; gap:10px; }
+.arcade-game [aria-label="선택 방식"] { gap:6px; padding:0; background:transparent; border:0; border-radius:0; }
+.arcade-game [aria-label="선택 방식"] button,
+.arcade-game [aria-label="선택할 숫자"] button,
+.arcade-game [aria-label="선택할 색상"] button,
+.arcade-game [aria-labelledby="amount-selection-title"][role="group"] button {
+  position:relative; border:1px solid #819ab1; border-radius:9px;
+  background:linear-gradient(150deg,#2a405a 0,#142438 38%,#091323 100%);
+  color:#f3f8ff; box-shadow:inset 0 2px 0 #d0e8ff35,inset 0 -2px 0 #0008,0 3px 0 #020711,0 3px 7px #0009;
+  transition:transform 180ms cubic-bezier(.18,.8,.25,1.3),box-shadow 160ms,color 160ms;
+}
+.arcade-game [aria-label="선택 방식"] button { min-height:60px; gap:2px; }
+.arcade-game [aria-label="선택 방식"] button span { font-size:13px; font-weight:750; }
+.arcade-game [aria-label="선택 방식"] strong { font-size:24px; line-height:26px; font-weight:850; }
+.arcade-game [aria-label="선택할 숫자"] { gap:6px; }
+.arcade-game [aria-label="선택할 숫자"] button { min-height:46px; font-size:22px; font-weight:800; }
+.arcade-game [aria-label="선택할 숫자"] button:is([aria-label^="1번"],[aria-label^="4번"],[aria-label^="5번"]),
+.arcade-game [aria-label="선택할 색상"] button:first-child { background:linear-gradient(145deg,#e74d65 0,#991e38 40%,#4b0e20); border-color:#df92a0; }
+.arcade-game [aria-label="선택할 숫자"] button > span:first-child { display:none; }
+.arcade-game [aria-label="선택할 숫자"] button > svg,
+.arcade-game [aria-label="선택할 색상"] button > svg { width:12px; height:12px; min-width:12px; color:#bdedff; }
+.arcade-game [aria-label="선택할 색상"] button { min-height:46px; }
+.arcade-game [aria-label="선택할 색상"] button > span:nth-child(2) { color:#c2d5e9; }
+.arcade-game [aria-labelledby="amount-selection-title"] { flex-shrink:0; }
+.arcade-game [aria-labelledby="amount-selection-title"][role="group"] { gap:6px; }
+.arcade-game [aria-labelledby="amount-selection-title"][role="group"] button { min-height:44px; padding:7px 1px; font-size:13px; white-space:nowrap; }
+.arcade-game #roulette-round button[aria-pressed="true"] { border-color:#8cf2ff; color:#c5f4ff; box-shadow:inset 0 1px 0 #e5fcff99,inset 0 0 12px #008cff50,0 0 0 1px #00c8ff,0 0 13px #008fff66,0 3px 0 #00152f; animation:arcade-selection-charge 380ms ease-out; }
+.arcade-game button[aria-pressed="true"] strong { color:#a5efff; }
+.arcade-game button:enabled:active { scale:1; transform:translateY(2px); transition-duration:75ms; }
+.arcade-game button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.arcade-game #roulette-round footer { flex-shrink:0; margin-top:2px; padding-top:1px; }
+.arcade-game #roulette-round footer button { position:relative; overflow:hidden; min-height:52px; border:1px solid #8edaff; border-radius:11px; background:linear-gradient(165deg,#35beff 0,#0878ff 25%,#0345e8 75%,#0434a3); color:#fff; font-size:17px; font-weight:800; letter-spacing:-.3px; box-shadow:inset 0 2px 0 #b7f7ff,inset 0 -3px 0 #0032a6,0 4px 0 #001e65,0 0 18px #007fff55; }
+.arcade-game #roulette-round footer button:disabled { opacity:1; color:#9db9cf; border-color:#446785; background:linear-gradient(160deg,#243c55,#10243d 70%,#091a30); box-shadow:inset 0 1px 0 #77b6d633,0 3px 0 #020b18; }
+.arcade-game #roulette-round footer button:enabled::before { content:""; pointer-events:none; position:absolute; inset:0 18% auto; height:2px; background:#d8ffff; box-shadow:0 0 12px #5af1ff; }
+.arcade-game .arcade-atmosphere { position:absolute; z-index:1; overflow:hidden; inset:0; max-width:500px; margin:auto; contain:paint; }
+.arcade-game .arcade-cloud { position:absolute; pointer-events:none; background:url('/arcade-clouds.jpg') center top / cover no-repeat; width:120%; height:78%; left:-10%; top:0; mask-image:linear-gradient(#000 65%,transparent); }
+.arcade-game .arcade-cloud-far { opacity:.85; }
+.arcade-game .arcade-cloud-near { top:6%; left:-22%; width:143%; height:65%; opacity:.32; transform:scaleX(-1); mix-blend-mode:screen; }
+.arcade-game [data-motion="true"] .arcade-cloud-far { animation:arcade-cloud-drift 28s ease-in-out infinite alternate; }
+.arcade-game [data-motion="true"] .arcade-cloud-near { animation:arcade-cloud-near-drift 37s ease-in-out infinite alternate; }
+.arcade-game .arcade-horizon { position:absolute; inset:55% 0 0; background:linear-gradient(transparent,#020a16e8 25%,#020a16 65%); }
+.arcade-game .arcade-lightning { position:absolute; top:12%; width:100%; height:52%; overflow:visible; fill:none; stroke:#baf3ff; stroke-width:1.3; stroke-linejoin:round; filter:drop-shadow(0 0 3px #00c4ff) drop-shadow(0 0 8px #1277ef); }
+.arcade-game .arcade-bolt { opacity:0; }
+.arcade-game .arcade-bolt-one { animation:arcade-bolt 9100ms linear infinite; }
+.arcade-game .arcade-bolt-two { animation:arcade-bolt 12700ms 2300ms linear infinite; }
+.arcade-game .arcade-bolt-three { animation:arcade-bolt 16300ms 4900ms linear infinite; stroke-width:.9; }
+.arcade-game .arcade-rain-field { position:absolute; inset:0; overflow:hidden; mask-image:linear-gradient(#000 0 48%,transparent 73%); }
+.arcade-game .arcade-rain-line { position:absolute; width:1px; height:48px; top:-55px; background:linear-gradient(transparent,#78bafa); transform:rotate(18deg); animation:arcade-rain 1.5s linear infinite; }
+.arcade-game .arcade-entry-coin { position:absolute; top:-50px; filter:blur(var(--coin-softness)) drop-shadow(1px 4px 3px #0008); opacity:0; animation:arcade-entry-fall 2s cubic-bezier(.35,.05,.65,.6) both; }
+@keyframes arcade-cloud-drift { from {transform:translate3d(-2%,0,0) scale(1.03)} to {transform:translate3d(5%,-1%,0) scale(1.09)} }
+@keyframes arcade-cloud-near-drift { from {transform:translate3d(4%,0,0) scaleX(-1)} to {transform:translate3d(-5%,2%,0) scaleX(-1)} }
+@keyframes arcade-rain { to {transform:translate3d(-120px,820px,0) rotate(18deg)} }
+@keyframes arcade-bolt { 0%,4%,100% {opacity:0} 1% {opacity:.9} 2.5% {opacity:.25} }
+@keyframes arcade-rim-reflection { 0%,4%,100% {opacity:.2} 1% {opacity:.9} }
+@keyframes arcade-rim-race { to {stroke-dashoffset:-66} }
+@keyframes arcade-selection-charge { 0% {box-shadow:0 0 0 1px #ddffff,0 0 24px #00caff,inset 0 0 18px #12acff88} 100% {box-shadow:inset 0 1px 0 #e5fcff99,inset 0 0 12px #008cff50,0 0 0 1px #00c8ff,0 0 13px #008fff66,0 3px 0 #00152f} }
+@keyframes arcade-entry-fall { 0% {opacity:0;transform:translate3d(0,-30px,0) rotate(-20deg) rotateY(0deg)} 10% {opacity:.95} 90% {opacity:.95} 100% {opacity:0;transform:translate3d(var(--coin-drift),calc(100dvh + 120px),0) rotate(var(--coin-turn)) rotateY(620deg)} }
+@media (max-height:700px) {
+ .arcade-game #roulette-round {gap:8px; padding-top:7px; padding-bottom:max(12px,env(safe-area-inset-bottom));}
+ .arcade-game .arcade-wheel-stage {padding:3px 0; gap:3px;}
+ .arcade-game .arcade-wheel-stage > svg {width:min(100%,255px,calc(100dvh - 450px));}
+ .arcade-game [aria-label="선택 방식"] button {min-height:56px;}
+ .arcade-game section[aria-label="룰렛 선택"] {gap:8px;}
+ .arcade-game #roulette-round footer button {min-height:48px;}
+}
+@media (max-width:340px) {
+ .arcade-game header {padding-left:12px;padding-right:10px;}
+ .arcade-game header h1 {font-size:14px;}
+ .arcade-game header button:last-of-type {font-size:12px;padding-left:4px;padding-right:4px;}
+ .arcade-game #roulette-round {padding-left:12px;padding-right:12px;}
+ .arcade-game [aria-label="선택할 숫자"],.arcade-game [aria-labelledby="amount-selection-title"][role="group"] {gap:5px;}
+ .arcade-game [aria-label="선택할 숫자"] button {font-size:20px;}
+ .arcade-game [aria-label="선택할 색상"] button {gap:5px;padding-left:5px;padding-right:5px;}
+ .arcade-game .arcade-wheel-stage p {font-size:12px;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .arcade-game .arcade-atmosphere *, .arcade-game .arcade-wheel-reflection, .arcade-game .arcade-wheel-lights, .arcade-game button {animation:none !important;transition:none !important;}
+ .arcade-game button:enabled:active {transform:none;}
+ .arcade-game .arcade-lightning,.arcade-game .arcade-entry-coins,.arcade-game .arcade-rain-field {display:none;}
+}
+.arcade-game:has([data-motion="false"]) .arcade-wheel-reflection,
+.arcade-game:has([data-motion="false"]) .arcade-wheel-lights {animation:none;}
