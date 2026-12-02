@@ -1,0 +1,26 @@
+# First deployment is a preview with AI off. No paid resources are created here.
+services:
+  - type: web
+    name: roulette-reflection-web
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: off
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.1
+      - key: NODE_ENV
+        value: production
+      - key: APP_ORIGIN
+        sync: false
+      - key: AI_ANALYSIS_ENABLED
+        value: "false"
+      - key: PUBLIC_AI_POLICY_APPROVED
+        value: "false"
+      - key: AI_DAILY_REQUEST_LIMIT
+        value: "100"
+      - key: AI_MAX_CONCURRENCY
+        value: "3"

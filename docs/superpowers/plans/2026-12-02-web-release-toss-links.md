@@ -75,11 +75,11 @@
 
 **Interfaces:** 기존 `SessionState`, `dispatch`, `AnalysisReport`를 소비한다. `ArcadeAtmosphere()`와 `RouletteWheel`의 선택적 `arcade?: boolean` prop만 추가한다. 효과는 `pending` 상태를 읽고 게임 상태를 쓰지 않는다.
 
-- [ ] `npm run check`로 현재 웹 기준 상태를 확인한다. 실패가 있으면 이번 디자인 변경과 구분해 기록한다.
-- [ ] 별도 A안 저장소의 라이프사이클 검사를 웹 테스트 경로로 옮겨, 모션 감소 전환·탭 숨김·언마운트 시 효과와 리스너가 종료되는지 확인한다. 컴포넌트를 넣기 전 실패를 확인한다.
-- [ ] A안의 표현 코드·JPEG를 이식한다. `App.tsx`는 import, 게임 main의 클래스·spinning 속성, 효과 컴포넌트, wheel prop만 바꾼다. `server/index.ts`의 MIME 목록에 `.jpg`와 `.jpeg`의 `image/jpeg`를 추가하고 HTTP 검사에 배경 파일의 상태·MIME·이미지 바이트 확인을 추가한다.
-- [ ] `npm run check`와 실행 중 서버의 HTTP 검사를 통과시킨다. 3개 크기에서 숫자·색상·금액·결과를 직접 누르고, 체크 아이콘 12px 및 ×6·×2 24px을 확인한다. 디자인 변경에 맞춘 별도 스냅샷 테스트는 만들지 않는다.
-- [ ] 게임 표현 변경만 커밋한다. `session.ts`, `src/domain/*`, 기존 성향 이미지에 의도하지 않은 차이가 없는지 diff를 확인한다.
+- [x] `npm run check`로 현재 웹 기준 상태를 확인한다. 실패가 있으면 이번 디자인 변경과 구분해 기록한다.
+- [x] 별도 A안 저장소의 라이프사이클 검사를 웹 테스트 경로로 옮겨, 모션 감소 전환·탭 숨김·언마운트 시 효과와 리스너가 종료되는지 확인한다. 컴포넌트를 넣기 전 실패를 확인한다.
+- [x] A안의 표현 코드·JPEG를 이식한다. `App.tsx`는 import, 게임 main의 클래스·spinning 속성, 효과 컴포넌트, wheel prop만 바꾼다. `server/index.ts`의 MIME 목록에 `.jpg`와 `.jpeg`의 `image/jpeg`를 추가하고 HTTP 검사에 배경 파일의 상태·MIME·이미지 바이트 확인을 추가한다.
+- [x] `npm run check`와 실행 중 서버의 HTTP 검사를 통과시킨다. 3개 크기에서 숫자·색상·금액·결과를 직접 누르고, 체크 아이콘 12px 및 ×6·×2 24px을 확인한다. 디자인 변경에 맞춘 별도 스냅샷 테스트는 만들지 않는다.
+- [x] 게임 표현 변경만 커밋한다. `session.ts`, `src/domain/*`, 기존 성향 이미지에 의도하지 않은 차이가 없는지 diff를 확인한다.
 
 ### Task 2: 공식 링크 목록과 이동 판정 분리
 
@@ -89,11 +89,11 @@
 
 목록에는 각 주소의 공식 출처 URL, 기대 목적지, iOS/Android 검증 상태, 확인 날짜, 실제 도착 화면, 검증 기록 경로를 저장한다. 일반 앱 링크와 기능 링크를 구분한다. 현재 후보는 미검증으로 시작한다. Task 5에서 통과한 OS의 상태만 바꾼다.
 
-- [ ] 테스트를 먼저 추가한다: 미검증 앱 링크는 primary로 선택되지 않음; iOS만 확인된 기능 링크를 Android에서 기능 열기로 표시하지 않음; 기능 링크가 없어도 검증된 일반 앱 링크가 있으면 앱 열기+경로를 제공; alert/report는 웹 목적지 문구를 유지; 외부 입력으로 URL을 교체할 수 없음.
-- [ ] `node --import tsx --test tests/toss-links.test.ts`에서 실패를 확인한 뒤 고정 목록과 순수 판정 함수를 구현한다. HTTPS와 정확한 허용 호스트 `toss.im`, `www.tossbank.com`, `tossbank.com`를 검증한다. 다른 공식 설치 도메인이 필요하면 출처 확인 후 명시적으로 추가한다.
-- [ ] 기존 `getProtectionAction(feature)`은 새 판정 함수를 호출하는 호환 어댑터로 남겨 기존 참조가 깨지지 않게 한다. 모바일 판별은 UI 분기용이며 설치 감지로 쓰지 않는다.
-- [ ] 공식 페이지의 링크 출처를 기록한다. 확보하지 못한 기능 링크는 일반 앱 이동 방식으로 계획을 충족하되, 일반 앱 실행 자체가 미검증이면 출시 준비 미완료로 유지한다.
-- [ ] 링크 단위 검사와 `npm run check`를 통과시킨 뒤 커밋한다.
+- [x] 테스트를 먼저 추가한다: 미검증 앱 링크는 primary로 선택되지 않음; iOS만 확인된 기능 링크를 Android에서 기능 열기로 표시하지 않음; 기능 링크가 없어도 검증된 일반 앱 링크가 있으면 앱 열기+경로를 제공; alert/report는 웹 목적지 문구를 유지; 외부 입력으로 URL을 교체할 수 없음.
+- [x] `node --import tsx --test tests/toss-links.test.ts`에서 실패를 확인한 뒤 고정 목록과 순수 판정 함수를 구현한다. HTTPS와 정확한 허용 호스트 `toss.im`, `www.tossbank.com`, `tossbank.com`를 검증한다. 다른 공식 설치 도메인이 필요하면 출처 확인 후 명시적으로 추가한다.
+- [x] 기존 `getProtectionAction(feature)`은 새 판정 함수를 호출하는 호환 어댑터로 남겨 기존 참조가 깨지지 않게 한다. 모바일 판별은 UI 분기용이며 설치 감지로 쓰지 않는다.
+- [x] 공식 페이지의 링크 출처를 기록한다. 확보하지 못한 기능 링크는 일반 앱 이동 방식으로 계획을 충족하되, 일반 앱 실행 자체가 미검증이면 출시 준비 미완료로 유지한다.
+- [x] 링크 단위 검사와 `npm run check`를 통과시킨 뒤 커밋한다.
 
 ### Task 3: 결과에서 토스로 이동하고 복귀하기
 
@@ -101,11 +101,11 @@
 
 **Interfaces:** Task 2의 판정 결과를 사용한다. `ReportViewState = { version: 1, sessionId: string, page: 'result' | 'more', details: boolean, selectedAxis: TypeId | null, scrollY: number }`. `loadReportView(sessionId): ReportViewState | null`, `saveReportView(state): void`, `clearReportView(sessionId): void`가 sessionStorage에서 이 UI 상태만 관리한다. `AnalysisRadar`는 `observations`와 함께 `selectedAxis: TypeId`, `onSelectAxis: (id: TypeId) => void`를 받아 선택을 상위 결과 화면에서 관리한다. 저장된 축이 없으면 기존 첫 축을 쓴다. 분석 결과·원본 세션은 기존 저장 경로를 사용한다.
 
-- [ ] 테스트를 추가한다: 다른 세션/손상된 UI 상태 거부; 저장소 사용 불가 시 링크 자체는 계속 동작; 웹 복귀·새로고침 후 기존 결과 유지 및 AI 중복 호출 0회; 재시작 시 새 세션에 이전 토글·스크롤이 섞이지 않음.
+- [x] 테스트를 추가한다: 다른 세션/손상된 UI 상태 거부; 저장소 사용 불가 시 링크 자체는 계속 동작; 웹 복귀·새로고침 후 기존 결과 유지 및 AI 중복 호출 0회; 재시작 시 새 세션에 이전 토글·스크롤이 섞이지 않음.
 - [ ] 모든 결과에서 적어도 하나의 검증된 일반 앱 열기 또는 기능 직접 열기 버튼에 접근하게 한다. alert/report가 추천된 결과에도 일반 앱 열기를 보조 버튼으로 제공한다. 동일한 URL 버튼을 한 카드에 중복 배치하지 않는다.
-- [ ] 앱 링크 클릭 직전 UI 상태를 동기적으로 저장한다. 일반 링크의 기본 이동은 차단하지 않는다. `pageshow`/복귀 시 현재 세션에 맞는 결과와 위치를 복원하고, 앱이 열렸다고 성공 메시지를 추정하지 않는다.
+- [x] 앱 링크 클릭 직전 UI 상태를 동기적으로 저장한다. 일반 링크의 기본 이동은 차단하지 않는다. `pageshow`/복귀 시 현재 세션에 맞는 결과와 위치를 복원하고, 앱이 열렸다고 성공 메시지를 추정하지 않는다.
 - [ ] ‘앱이 열리지 않나요?’의 펼침 안내, 공식 설치·서비스 안내, 기본 브라우저 열기 설명을 제공한다. 인앱 브라우저에서는 외부 브라우저 메뉴의 명칭 차이를 감안해 플랫폼별 실제 안내를 검증한다.
-- [ ] 결과→더 알아보기→토스 이동→복귀→결과로 돌아가기, 새로고침, 카드 저장을 직접 확인하고 `npm run check`를 통과시켜 커밋한다.
+- [x] 결과→더 알아보기→토스 이동→복귀→결과로 돌아가기, 새로고침, 카드 저장을 직접 확인하고 `npm run check`를 통과시켜 커밋한다.
 
 ### Task 4: HTTPS 배포 후보와 AI 운영 연결
 
@@ -113,7 +113,7 @@
 
 **Interfaces:** 기존 `GET /api/health`, `GET /api/config`, `POST /api/analyze-session`과 같은 출처의 정적 자산 제공을 유지한다. 공개 주소는 `APP_ORIGIN`, 포트는 호스팅의 `PORT`를 사용한다.
 
-- [ ] 우선 Node Web Service 한 개의 배포안을 준비한다. build는 `npm ci && npm run build`, start는 `npm start`, Node 24, `NODE_ENV=production`, health 경로는 `/api/health`다. 기존 start 명령이 `tsx`를 사용하므로 시작 환경에 해당 패키지가 설치돼 있어야 한다. 정적 dist만 배포하지 않는다. [Render Node 배포 설명](https://render.com/docs/deploy-node-express-app)
+- [x] 우선 Node Web Service 한 개의 배포안을 준비한다. build는 `npm ci && npm run build`, start는 `npm start`, Node 24, `NODE_ENV=production`, health 경로는 `/api/health`다. 기존 start 명령이 `tsx`를 사용하므로 시작 환경에 해당 패키지가 설치돼 있어야 한다. 정적 dist만 배포하지 않는다. [Render Node 배포 설명](https://render.com/docs/deploy-node-express-app)
 - [ ] 배포 계정·요금제·공개 주소·공유 Redis를 확정한 뒤 서버 전용 환경변수를 설정한다. OpenAI 키, 모델 ID, `APP_ORIGIN`, Redis REST 주소·토큰, 기존 호출 상한을 사용하고 값을 문서/클라이언트에 쓰지 않는다. `AI_ANALYSIS_ENABLED`와 `PUBLIC_AI_POLICY_APPROVED`는 기존 데이터 안내와 운영 조건이 준비된 상태에서만 켠다.
 - [ ] 합성 기록 1건으로 `npm run test:ai`를 실행해 실제 모델 권한·응답 형식·제한 시간을 확인한다. 원본 기록이나 키를 출력하지 않는다. 모델 미사용 가능 시 같은 응답 계약을 만족하는 모델을 별도 평가하고 임의로 실패를 숨기지 않는다.
 - [ ] HTTP smoke의 base URL·Origin을 환경변수로 받을 수 있게 하여 공개 후보 주소에서 실행한다. 헬스·정적 JPEG·동의 없는 기본 요약·잘못된 Origin 거부·본문 제한·AI 장애 요약을 확인한다.
@@ -140,3 +140,7 @@
 앱 내부 기능 주소나 이용 조건은 토스가 관리한다. 기능 직접 진입이 제공되지 않아도 사용자가 허용한 ‘앱 홈 열기+이용 경로 안내’로 완료할 수 있다. 일반 앱 실행 링크조차 검증하지 못하면 웹 개발과 배포 후보는 마치되 앱 연결 항목을 미완료로 명시한다.
 
 실행 전 준비물은 사용할 호스팅 계정·예산 범위, 공개 주소, 서버의 유효한 API 자격 증명과 Redis, 실제 iPhone/Android 검증 환경이다. 이번 단계는 계획 작성이므로 계정 생성·결제·배포·금융 앱 설정 변경을 수행하지 않는다.
+
+## 2026-12-02 실행 상태
+
+A안 이식, 공식 출처 목록과 OS 판정, 결과 상태 복원, Render 준비 파일을 구현했다. 31개 자동 테스트·빌드·로컬 운영 HTTP 검사는 통과했다. 공식 홈페이지 QR에서 일반 앱 후보 출처도 확보했다. 실제 앱 이동·공개 HTTPS·실제 AI·공유 Redis는 미확인 상태이며 출시 완료로 판정하지 않는다. 세부 증거는 `docs/VERIFICATION.md`, `docs/TOSS_LINKS.md`, `docs/DEPLOYMENT.md`를 따른다.
