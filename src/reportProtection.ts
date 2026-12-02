@@ -1,50 +1,17 @@
 import { ANALYSIS_CONFIG } from "./analysisConfig";
 import type { SessionData } from "./types";
+import { TOSS_CATALOG, visitorPlatform, type FeatureId } from './toss/links';
+import { resolveTossAction } from './toss/resolveAction';
 
-export const protectionFeatures = {
-  family: {
-    name: "가족 보안 지킴이",
-    detail: "등록한 부모님의 의심 거래를 자녀에게 알려주는 기능이에요.",
-    href: "https://toss.im/_m/P1aoWlA",
-    action: "토스 앱에서 가족 기능 알아보기",
-    guide: "https://toss.im/tossfeed/article/toss-guide-safety",
-    path: "토스 앱 → 전체 → 가족 보안 지킴이 검색",
-  },
-  allowance: {
-    name: "용돈기입장",
-    detail: "돈을 어디에 얼마나 썼는지 한눈에 볼 수 있어요.",
-    href: "https://toss.im/_m/zdUgXycm",
-    action: "토스 앱 열기",
-    guide: "https://toss.im/service/teenagers",
-    path: "토스 앱 → 전체 → 검색창에 ‘용돈기입장’ 입력",
-  },
-  alert: {
-    name: "도박 의심 계좌 송금 알림",
-    detail: "도박 의심 계좌에 송금하려 할 때 토스가 알려줘요.",
-    href: "https://toss.im/stop-gambling",
-    action: "알림 안내 보기",
-  },
-  report: {
-    name: "불법도박 계좌 신고",
-    detail: "불법도박에 쓰이는 것으로 의심되는 토스뱅크 계좌를 신고할 수 있어요.",
-    href: "https://www.tossbank.com/stopgambling",
-    action: "신고 페이지 열기",
-  },
-} as const;
+export const protectionFeatures = TOSS_CATALOG.features;
 
 type ProtectionFeature = (typeof protectionFeatures)[keyof typeof protectionFeatures];
 
 export function getProtectionAction(feature: ProtectionFeature) {
-  if (!("guide" in feature)) {
-    return { href: feature.href, label: feature.action, showGuide: false };
-  }
-  const mobile = typeof navigator !== "undefined" && (
-    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
-  return mobile
-    ? { href: feature.href, label: feature.action, showGuide: true }
-    : { href: feature.guide, label: feature.name + " 공식 안내 보기", showGuide: false };
+  const id = (Object.keys(protectionFeatures) as FeatureId[]).find(id => protectionFeatures[id] === feature);
+  if (!id) throw new Error('Unknown protection feature');
+  const action = resolveTossAction(id, visitorPlatform(), TOSS_CATALOG);
+  return {...action.primary,showGuide:action.primary.kind.startsWith('app-')};
 }
 
 export function getReportRecommendation(rounds: SessionData["rounds"]) {
