@@ -6,6 +6,13 @@ Figma Make ‘룰렛 인터랙티브 프로토타입’의 실제 소스를 바�
 
 Node.js 24.x (검증 버전 24.14.1).
 
+비공개 저장소 초대를 수락한 GitHub 계정으로 먼저 소스를 복제합니다.
+
+```sh
+git clone https://github.com/20202940-SJY/zzangtomo.git
+cd zzangtomo
+```
+
 ```sh
 npm ci
 cp .env.example .env.local  # 이미 키를 넣었다면 실행하지 마세요.

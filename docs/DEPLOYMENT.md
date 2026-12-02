@@ -1,6 +1,6 @@
 # Render 배포 준비
 
-현재는 배포 설정과 로컬 검증을 준비한 상태다. 2026-12-02에 iPhone Safari 접속을 위한 임시 HTTPS 미리보기를 열었다. 정식 호스팅 계정, Git 원격 저장소, 고정 공개 주소, OpenAI 키, 공유 Redis는 아직 연결되지 않았다. 공개 출시와 공개 웹에서의 iPhone 앱 복귀 검증은 미완료다. Android 실기기 검증은 사용자 요청으로 제외했다.
+현재는 배포 설정과 로컬 검증을 준비한 상태다. 2026-12-02에 iPhone Safari 접속을 위한 임시 HTTPS 미리보기를 열었다. Git 원격 저장소는 [20202940-SJY/zzangtomo](https://github.com/20202940-SJY/zzangtomo)의 비공개 `main` 브랜치로 연결했다. 정식 호스팅 계정, 고정 공개 주소, 운영 OpenAI 키, 공유 Redis는 아직 연결되지 않았다. 공개 출시와 공개 웹에서의 iPhone 앱 복귀 검증은 미완료다. Android 실기기 검증은 사용자 요청으로 제외했다.
 
 ## iPhone 임시 HTTPS 체험
 
