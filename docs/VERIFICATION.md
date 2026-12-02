@@ -101,3 +101,13 @@ Final post-fix browser pass: repeated both number and color amount→result path
 Minor 1건 보류: 더 알아보기 하단에서 브라우저 뒤로→앞으로를 누르면 해당 페이지의 맨 위로 돌아온다. 외부 앱/웹 복귀와 새로고침 위치 복원에는 영향이 없다. 공개 배포 전 개선 후보로 남겼다. 별도 범위 밖으로 제외한 검토 항목은 없다.
 
 리뷰 수정 후 `npm run check`: 31개 테스트·TypeScript·Vite 빌드 통과. Important 재현은 RED→GREEN으로 확인했다.
+
+## 2026-12-02 iPhone용 공개 HTTPS 미리보기
+
+코드 `d74fcd33651d962374ae6c58878f6060841240d3`를 변경 없이 Node 8791 포트에서 실행하고 Cloudflare Quick Tunnel로 연결했다. 주소와 운영 한계는 `DEPLOYMENT.md`에 기록했다. AI/Redis/API 키 없이 기본 기록 요약을 제공한다.
+
+- 공개 원점을 대상으로 `npm run test:http` 통과: HTML·번들·JPEG, 설정, 기록 부족·옵트아웃·AI 비활성 응답, 잘못된 Origin·본문 크기 차단. 실제 AI 호출 없음.
+- 공개 주소를 브라우저에서 직접 열어 시작 → 숫자 3/500원/결과 → 색상 빨강/500원/결과 → 중간 종료를 실행했다. 결과에 실제 2회 기록이 표시됐다.
+- 390×844: 문서 높이 844, scrollY 0, 룰렛 310×310, CTA 하단 830. 360×640: 문서 높이 640, scrollY 0, 룰렛 190×190, CTA 하단 628, ×6/×2 각각 24px. 이는 데스크톱 브라우저의 크기 검증이며 실제 iPhone Safari 측정은 아니다.
+- 결과 → 더 알아보기 → 토스 공식 가족 보안 안내 → 브라우저 뒤로 → 새로고침 → 결과로 돌아가기에서 2회 기록과 결과가 유지됐다. 다시 체험하기는 시작 화면으로 복귀했다. 브라우저 오류 로그 없음.
+- 실제 iPhone Safari에서 이번 HTTPS 웹 → 토스 앱 → Safari 왕복은 사용자 확인 대기. 기존 iPhone에서 가족 기능 링크가 열렸다는 확인은 유지한다. Android는 범위 제외.

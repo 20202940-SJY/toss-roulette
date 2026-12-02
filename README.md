@@ -49,7 +49,7 @@ A안의 구름·비·번개·동전과 금속 룰렛을 게임 표현 계층에 
 
 ## 운영 배포
 
-[Render 배포 절차와 환경변수](docs/DEPLOYMENT.md)를 준비했습니다. 아직 호스팅 계정과 공개 주소는 없습니다. `render.yaml`은 AI가 꺼진 무료 미리보기 후보이며 계정 생성·결제·배포를 실행하지 않았습니다.
+[Render 배포 절차와 환경변수](docs/DEPLOYMENT.md)를 준비했습니다. iPhone Safari에서 확인할 임시 HTTPS 체험 주소와 QR은 해당 문서에 기록했습니다. Mac의 Node 서버와 터널이 실행 중일 때만 열리는 확인용 주소입니다. 고정 운영 주소와 호스팅 계정은 아직 없습니다. `render.yaml`은 AI가 꺼진 무료 미리보기 후보이며 Render 계정 생성·결제·배포를 실행하지 않았습니다.
 
 ```sh
 npm run check
