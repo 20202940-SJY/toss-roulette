@@ -18,6 +18,8 @@ export function resolveTossAction(featureId: FeatureId, platform: Platform, cata
   if (!isOfficialTossUrl(feature.guideUrl)) throw new Error('Invalid official guide URL');
   const appAction = verifiedAction(feature.app, platform, feature.name) ?? verifiedAction(catalog.home, platform);
   const guide: TossAction = {href:feature.guideUrl,label:feature.guideLabel,kind:feature.webKind};
-  const primary = (featureId === 'family' || featureId === 'allowance') && appAction ? appAction : guide;
+  const hasFeatureRoute = appAction?.kind === 'app-feature'
+    || appAction?.kind === 'app-home' && feature.instructions.some(line=>line.trim().length>0);
+  const primary = (featureId === 'family' || featureId === 'allowance') && appAction && hasFeatureRoute ? appAction : guide;
   return {primary,appAction,guideUrl:feature.guideUrl,instructions:appAction ? [...feature.instructions] : []};
 }

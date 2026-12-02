@@ -41,7 +41,7 @@ export const TOSS_CATALOG: TossCatalog = {
       detail: '등록한 가족의 의심 거래를 함께 확인하는 기능이에요. 이용 대상과 연결 방법을 먼저 확인해 주세요.',
       guideUrl: 'https://toss.im/tossfeed/article/toss-guide-safety',
       guideLabel: '가족 보안 지킴이 알아보기', webKind: 'web-guide',
-      app: {url:'https://toss.im/_m/P1aoWlA',sourceUrl:'https://toss.im/tossfeed/article/toss-guide-safety',expectedDestination:'app-feature',verified:{}},
+      app: {url:'https://toss.im/_m/P1aoWlA',sourceUrl:'https://toss.im/tossfeed/article/toss-guide-safety',expectedDestination:'app-feature',verified:{ios:{checkedAt:'2026-12-02',evidence:'docs/TOSS_LINKS.md#iphone-confirmation',destination:'app-feature'}}},
       instructions: ['토스 앱 → 전체 → ‘가족 보안 지킴이’ 검색'],
     },
     allowance: {

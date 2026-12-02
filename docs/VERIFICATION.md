@@ -1,6 +1,6 @@
 # Verification · 2026-12-02 · A안 웹 이식과 토스 연결 준비
 
-현재 검증 결과는 로컬 웹과 링크 선택 코드에 해당한다. 공개 HTTPS, 실제 OpenAI/Redis, iOS·Android 토스 앱의 기능 도착은 아직 완료되지 않았다. 기존의 2026-12-01 검증은 아래에 보존했다.
+현재 검증 결과는 로컬 웹과 링크 선택 코드에 해당한다. 공개 HTTPS, 실제 OpenAI/Redis, iPhone 전체 조건의 토스 앱 이동 검증은 아직 완료되지 않았다. iPhone 가족 기능 링크는 이후 사용자 확인을 반영했다. Android 실기기 검증은 사용자 요청으로 제외했다. 기존의 2026-12-01 검증은 아래에 보존했다.
 
 ## 자동 검사와 운영 실행
 
@@ -31,7 +31,7 @@
 
 ## 기능별 연결
 
-결과/더 알아보기에서 가족 안내, 용돈기입장 안내, 송금 알림 캠페인, 토스뱅크 신고 페이지 네 곳을 직접 열어 제목·URL을 확인했다. 신고를 제출하거나 금융 설정을 바꾸지 않았다. 공식 가족 신청 버튼은 `https://toss.im/_m/P1aoWlA`, 공식 홈페이지 앱 QR은 `https://toss.im/_m/zdUgXycm`이다. 용돈기입장 서비스 페이지에는 기능 전용 실행 링크가 노출되지 않았다. 앱 후보의 실제 도착은 [TOSS_LINKS.md](TOSS_LINKS.md)에 기록하며, 확인 전 `verified`는 비어 있다.
+결과/더 알아보기에서 가족 안내, 용돈기입장 안내, 송금 알림 캠페인, 토스뱅크 신고 페이지 네 곳을 직접 열어 제목·URL을 확인했다. 신고를 제출하거나 금융 설정을 바꾸지 않았다. 공식 가족 신청 버튼은 `https://toss.im/_m/P1aoWlA`, 공식 홈페이지 앱 QR은 `https://toss.im/_m/zdUgXycm`이다. 용돈기입장 서비스 페이지에는 기능 전용 실행 링크가 노출되지 않았다. 사용자의 iPhone 가족 기능 이동 확인을 [TOSS_LINKS.md](TOSS_LINKS.md)에 기록해 iOS 가족 기능만 활성화했다. 일반 홈·용돈기입장 직접 실행은 미확인이다. Android는 이번 실기기 검증 범위에서 제외했다.
 
 ## 준비한 산출물
 
@@ -92,3 +92,12 @@ Local artifacts are under `artifacts/` (not committed): result report and mobile
 A fresh reviewer identified five behavioral issues and one mixed-card mismatch. All six were fixed in one pass: all terminal requests bind UUID/hash, restored visibility is synchronized before observations, held moments require available alternatives, each new participant gets fresh consent, corrupt caches return to start, and mixed cards use neutral artwork with both lessons in PNG output. Regression suite now has 24 passing tests. No deferred minor findings.
 
 Final post-fix browser pass: repeated both number and color amount→result paths at both sizes, confirmed restart returns to the start/consent flow. Verified final JPEG dimensions: game-360.jpg 360×640, game-390.jpg 390×844.
+
+
+## 2026-12-02 변경분 최종 코드 검토
+
+별도 fresh reviewer가 5e60680..6a6b6ca를 읽기 전용으로 검토했다. Important 1건: 용돈기입장 이용 경로가 없는데 앱 홈을 기본 버튼으로 선택하는 문제. 재현 테스트에서 app-home/web-guide 불일치를 확인한 뒤, 기능 직접 도착 또는 안내 경로가 있을 때만 앱을 기본으로 선택하도록 수정했다. 경로가 없으면 공식 기능 설명을 기본으로, 검증된 앱 홈을 보조로 제공한다.
+
+Minor 1건 보류: 더 알아보기 하단에서 브라우저 뒤로→앞으로를 누르면 해당 페이지의 맨 위로 돌아온다. 외부 앱/웹 복귀와 새로고침 위치 복원에는 영향이 없다. 공개 배포 전 개선 후보로 남겼다. 별도 범위 밖으로 제외한 검토 항목은 없다.
+
+리뷰 수정 후 `npm run check`: 31개 테스트·TypeScript·Vite 빌드 통과. Important 재현은 RED→GREEN으로 확인했다.

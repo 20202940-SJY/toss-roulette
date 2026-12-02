@@ -1,6 +1,6 @@
 # Render 배포 준비
 
-현재는 배포 설정과 로컬 검증을 준비한 상태다. 호스팅 계정, Git 원격 저장소, 공개 HTTPS 주소, OpenAI 키, 공유 Redis가 아직 연결되지 않았다. 공개 출시와 실제 모바일 앱 복귀 검증은 미완료다.
+현재는 배포 설정과 로컬 검증을 준비한 상태다. 호스팅 계정, Git 원격 저장소, 공개 HTTPS 주소, OpenAI 키, 공유 Redis가 아직 연결되지 않았다. 공개 출시와 공개 웹에서의 iPhone 앱 복귀 검증은 미완료다. Android 실기기 검증은 사용자 요청으로 제외했다.
 
 ## 첫 HTTPS 미리보기
 
@@ -56,6 +56,6 @@ HTTP 검사는 HTML/번들/JPEG, 리퍼러 비전송, 설정, 기록 부족·옵
 | 검증한 릴리스 SHA | 아직 없음 |
 | OpenAI 실제 호출 | 키 미설정으로 미실행 |
 | Redis 실제 통합 | 미연결 |
-| iOS·Android 실제 앱 이동 | `TOSS_LINKS.md`에서 관리 |
+| iPhone 실제 앱 이동 | `TOSS_LINKS.md`에서 관리 |
 
 소스 전달용 ZIP은 검증 커밋에서 `git archive --format=zip --output=artifacts/roulette-web-source.zip HEAD`로 만든다. Git 추적 파일만 포함되며 `.env.local`, `node_modules`, 다운로드·브라우저 기록은 포함하지 않는다. 배포 승인 전에는 자동으로 원격에 푸시하지 않는다.
