@@ -65,11 +65,13 @@ Node를 실행할 수 있는 호스팅이 필요합니다. 정적 `dist/`만 올
 
 ## 토스 연결과 출처
 
-숫자·색상 선택 자체가 실제 금융 기능을 실행하지 않습니다. 사용자가 기능 링크를 누른 경우에만 토스 공식 HTTPS 링크를 엽니다. 일반 앱 홈 열기는 사용자 요청에 따라 주·보조 동작 모두에서 제외했습니다. 해당 기능 도착이 확인된 링크만 앱 버튼으로 제공하며, 현재는 가족 보안 지킴이의 iPhone 확인만 있습니다. 용돈기입장·송금 알림은 직접 연결 미확인 상태를 표시하고 공식 설명을 제공합니다. 신고는 실제 신고 웹 페이지를 엽니다. Android 실기기 검증은 범위 제외입니다. 새 유형별 추천 기능은 제안 단계이며 기존 6유형 분류와 추천 매핑은 아직 바꾸지 않았습니다. 공식 출처와 확인 기록은 [TOSS_LINKS.md](docs/TOSS_LINKS.md)에 있습니다.
+숫자·색상 선택 자체가 실제 금융 기능을 실행하지 않습니다. 사용자가 기능 링크를 누른 경우에만 토스 공식 HTTPS 링크를 엽니다. 일반 앱 홈 열기는 사용자 요청에 따라 주·보조 동작 모두에서 제외했습니다. iPhone에서 기능 도착을 확인한 **내 소비**와 **가족 보안 지킴이**만 앱 버튼으로 제공합니다. Android 실기기 검증은 범위 제외입니다. 분류 유형은 기존 6개를 유지하고 추천 영역만 바꿨습니다. 공식 출처·청소년 조건·미연결 기능의 대체 제안은 [TOSS_LINKS.md](docs/TOSS_LINKS.md)에 있습니다.
 
-- [가족 보안 지킴이 공식 설명](https://toss.im/tossfeed/article/toss-guide-safety): 등록한 부모님의 의심 거래를 자녀에게 알리는 기능. 청소년 본인 보호 기능으로 단정하지 않고 추가 정보에 배치했습니다.
-- [용돈기입장·틴즈](https://toss.im/service/teenagers): 손실 추격/보상 확대의 지출 확인 추천.
-- [도박 의심 계좌 송금 알림](https://toss.im/stop-gambling): 나머지 유형과 중립 결과에 안내.
+- [내 소비·유스카드](https://support.toss.im/faq/3925): 손실 추격·충동 반응·통제 착각형의 지출 확인. 일반 소비 캘린더·분석과 용돈기입장 직접 링크 대신 실제 확인한 내 소비 화면을 엽니다.
+- [머니 스터디카페](https://toss.im/service/teenagers)·[해냄 저금통](https://support.toss.im/faq/5627): 패턴 맹신·보상 확대형에 이용 조건과 공식 소개만 표시합니다. **앱 직접 연결은 미완료**입니다. 자극 추구형은 랜덤 보상이 있는 만보기 대신 돈을 걸지 않는 짧은 활동을 안내합니다.
+- [우리 아이 지킴이](https://support.toss.im/faq/25724): 결과와 더 알아보기에 독립 영역을 추가했습니다. 유스 자녀·등록된 법정대리인 대상이며 만 14세 미만은 보호자 동의가 필요합니다. **직접 링크 미확보**로 공식 안내와 공식 검색 경로만 제공합니다.
+- [가족 보안 지킴이](https://toss.im/tossfeed/article/toss-guide-safety): 같은 독립 영역에서 별도 서비스로 연결합니다. 청소년 가입 조건은 미확인이고 우리 아이 지킴이로 연결된다고 표시하지 않습니다.
+- [도박 의심 계좌 송금 알림](https://toss.im/stop-gambling): 더 알아보기의 자동 경고 안내입니다. 켜기 버튼이나 일반 앱 열기로 가장하지 않습니다.
 - [토스뱅크 불법도박 계좌 신고](https://www.tossbank.com/stopgambling): 토스뱅크 계좌에 해당.
 - [TDS](https://developers-apps-in-toss.toss.im/design/components), [UI/UX](https://developers-apps-in-toss.toss.im/design/consumer-ux-guide), [디자인 도구](https://developers-apps-in-toss.toss.im/design/prepare/design), [UI Kit 라이선스](https://developers-apps-in-toss.toss.im/design/prepare/figma-ui-license): 배치 원칙 참고. 독립 웹에 제한된 TDS 라이브러리를 복제하지 않고 프로젝트 공통 UI로 구현했습니다.
 - [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [데이터 처리](https://developers.openai.com/api/docs/guides/your-data): `store:false`는 공급자 로그까지 없애는 설정이 아닙니다.

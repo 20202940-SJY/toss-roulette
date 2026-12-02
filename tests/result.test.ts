@@ -14,7 +14,7 @@ test('neutral reports never invent a type; summaries use observed records only',
  const typed={...base,status:'typed' as const,typeIds:['loss_chasing' as const],evidenceRefs:['loss_chasing:1-2:shaken'],source:'AI' as const,model:'gpt-6.2-sol',reasonCode:'observed_pattern'};
  const valid=bindResult(typed,base.sessionId,hash,obs);
  assert.match(resultDescription(valid,obs),/^이번 체험에서는 1회 불일치 뒤 2회에 가상 금액을 높였어요/);
- assert.equal(featureForType('loss_chasing'),'allowance');assert.equal(featureForType('pattern_belief'),'alert');assert.equal(featureForType('sensation_seeking'),'alert');
+ assert.equal(featureForType('loss_chasing'),'spending');assert.equal(featureForType('pattern_belief'),'study');assert.equal(featureForType('sensation_seeking'),null);
 });
 
 test('mixed report has neutral art and both lessons in presentation',async()=>{

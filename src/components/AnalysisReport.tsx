@@ -1,12 +1,13 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import type {SessionState} from '../session';
 import {useAnalysis} from '../useAnalysis';
-import {TYPE_IDS,TYPES} from '../domain/catalog';
+import {TYPE_IDS} from '../domain/catalog';
 import {useReportNavigation} from '../toss/useReportNavigation';
 import {presentation} from '../domain/presentation';
-import {featureForType} from '../domain/result';
 import {AnalysisRadar} from './AnalysisRadar';
 import {ProtectionFeature} from './ProtectionFeature';
+import {TypeRecommendations} from './TypeRecommendations';
+import {GuardianFeatures} from './GuardianFeatures';
 import {savePersonaCard} from '../savePersonaCard';
 import {PersonaIllustration} from './PersonaIllustration';
 export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:()=>void}){
@@ -18,8 +19,7 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
  useLayoutEffect(()=>{if(!result)return;if(more)heading.current?.focus({preventScroll:true});else if(previous.current)moreLink.current?.focus({preventScroll:true});previous.current=more;},[more,result]);
  function restart(){navigation.restart();onRestart();}
  if(!result)return <main className="grid min-h-dvh place-items-center bg-report-bg px-6 text-report-ink scheme-light"><div role="status" className="text-center"><div className="mx-auto mb-4 size-9 animate-spin motion-reduce:animate-none rounded-full border-2 border-report-line border-t-report-link"/><h1 className="text-xl font-bold">선택 기록을 살펴보고 있어요</h1><p className="mt-2 text-sm text-report-muted">잠시만 기다려 주세요.</p></div></main>;
- const {title,description,imageId,lessons}=presentation(result,observations),primary=result.typeIds[0],feature=featureForType(primary);
- const reason=primary?TYPES[primary].reason:'송금 단계에서 의심 계좌 알림이 어떻게 표시되는지 알아보세요.';
+ const {title,description,imageId,lessons}=presentation(result,observations);
  const moment=(role:'shaken'|'held')=>observations.evidence.find(e=>e.id===result.momentRefs[role])??observations.evidence.find(e=>e.role===role);
  const save=async()=>{if(!card.current||saving)return;setSaving(true);try{await savePersonaCard(card.current,title);setSaveStatus('이미지를 저장했어요. 다운로드 항목을 확인해 주세요.');}catch{setSaveStatus('이미지를 저장하지 못했어요. 다시 눌러 주세요.');}finally{setSaving(false);}};
  return <>
@@ -47,13 +47,13 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
       <p className="mt-3 text-xs leading-5 text-report-muted">선택 이유나 마음까지는 기록만으로 알 수 없어요. 관찰할 기회가 없는 축은 연결하지 않았어요.</p>
      </div></div></div>
     </section>
-    <ProtectionFeature id={feature} reason={reason} onNavigate={navigation.persist}/>
-    {result.typeIds[1]&&featureForType(result.typeIds[1])!==feature&&<ProtectionFeature id={featureForType(result.typeIds[1])} reason={TYPES[result.typeIds[1]].reason} onNavigate={navigation.persist}/>}
+    <TypeRecommendations typeIds={result.typeIds} onNavigate={navigation.persist}/>
+    <GuardianFeatures onNavigate={navigation.persist}/>
     <a ref={moreLink} href="#/protection" onClick={navigation.openMore} className="report-secondary border border-report-line bg-white">더 알아보기 <span aria-hidden="true">→</span></a>
     <button onClick={restart} className="report-secondary">다시 체험하기</button>
     <p className="px-3 text-[11px] leading-5 text-report-muted">토스의 공식 진단 서비스가 아닌 독립 교육용 체험이에요. 서비스 제공 조건에 따라 기능 이용이 달라질 수 있어요.</p>
    </div>
   </main>
-  {more&&<main className="min-h-dvh bg-report-bg text-report-ink scheme-light page-enter"><div className="mx-auto max-w-phone space-y-3 px-4 pt-3 pb-8"><button onClick={navigation.back} className="min-h-11 px-2 text-sm font-semibold text-report-link">← 결과로 돌아가기</button><header className="px-2 pb-2"><h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">더 알아보기</h1><p className="mt-2 text-sm leading-6 text-report-muted">확인하고, 기록하고, 함께 살펴봐요.</p></header>{(['family','allowance','alert','report'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}</div></main>}
+  {more&&<main className="min-h-dvh bg-report-bg text-report-ink scheme-light page-enter"><div className="mx-auto max-w-phone space-y-3 px-4 pt-3 pb-8"><button onClick={navigation.back} className="min-h-11 px-2 text-sm font-semibold text-report-link">← 결과로 돌아가기</button><header className="px-2 pb-2"><h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">더 알아보기</h1><p className="mt-2 text-sm leading-6 text-report-muted">확인하고, 기록하고, 함께 살펴봐요.</p></header>{(['spending','allowance','study','savings'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}<GuardianFeatures onNavigate={navigation.persist}/>{(['alert','report'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}</div></main>}
  </>;
 }

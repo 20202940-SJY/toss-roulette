@@ -40,7 +40,7 @@ export function stableJson(value:unknown):string {
  if(value&&typeof value==='object')return '{'+Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([key,v])=>JSON.stringify(key)+':'+stableJson(v)).join(',')+'}';
  return JSON.stringify(value);
 }
-export function featureForType(id?:TypeId){return id?TYPES[id].feature:'alert';}
+export function featureForType(id?:TypeId){return id?TYPES[id].feature:'spending';}
 
 export function bindResult(input:unknown,sessionId:string,recordHash:string,obs:Observations):AnalysisResult {
  const schema=modelResultSchema.extend({status:z.enum(['typed','mixed','insufficient','unavailable']),reasonCode:z.string().max(80),source:z.enum(['AI','기본 기록 요약']),sessionId:z.string().uuid(),recordHash:z.string().regex(/^[a-f0-9]{64}$/),model:z.string().max(100).nullable(),rulesVersion:z.literal('roulette-independent-v1'),classificationVersion:z.literal('six-types-v1'),promptVersion:z.literal('evidence-only-v1')});
