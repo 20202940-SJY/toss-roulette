@@ -15,7 +15,6 @@ test('a new participant can opt out instead of inheriting the previous AI consen
  performance.getEntriesByType=(()=>[{type:'reload'}]) as any;
  dom.window.scrollTo=()=>{};
  Object.defineProperty(dom.window,'matchMedia',{value:()=>({matches:false,addEventListener(){},removeEventListener(){}})});
- dom.window.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  const realFetch=globalThis.fetch;globalThis.fetch=async()=>new Response(JSON.stringify({aiEnabled:true}),{headers:{'Content-Type':'application/json'}});
  const now=Date.now();let state=createSession(now-1000,true);state=updateSession(state,{type:'exit'},now);
  dom.window.sessionStorage.setItem('roulette-education-session-v5',JSON.stringify(state));
@@ -27,9 +26,11 @@ test('a new participant can opt out instead of inheriting the previous AI consen
   assert.ok(button('다시 체험하기'));
   await act(async()=>{button('다시 체험하기')!.click();});
   assert.ok(button('테스트 시작하기'),'new session must offer a fresh start/consent choice');
+  const consent=dom.window.document.querySelector<HTMLInputElement>('input[type="checkbox"]');
+  assert.ok(consent);assert.equal(consent.checked,false,'a new participant must choose their own AI consent');
   await act(async()=>{button('테스트 시작하기')!.click();});
-  assert.ok(button('AI 없이 체험하기'));
-  await act(async()=>{button('AI 없이 체험하기')!.click();});
+  assert.equal(dom.window.document.querySelector('dialog'),null);
+  assert.ok(button('체험 종료하기'),'one start tap must enter the game');
   const saved=JSON.parse(dom.window.sessionStorage.getItem('roulette-education-session-v5')!);
   assert.equal(saved.aiConsent,false);assert.notEqual(saved.sessionId,state.sessionId);
  }finally{

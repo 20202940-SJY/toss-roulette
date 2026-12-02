@@ -5,7 +5,7 @@
 ## iPhone 임시 HTTPS 체험
 
 - 체험 주소: https://governor-voting-castle-bunny.trycloudflare.com/
-- 최초 연결 소스: `d74fcd33651d962374ae6c58878f6060841240d3`. 이후 사용자 요구에 따라 일반 앱 진입을 제거하고 기능 직접 연결만 허용했다. 현재 제공 번들은 `/assets/index-Ckf1boXK.js`다. 후속 코드와 검증은 Git 이력 및 `VERIFICATION.md`에 기록한다.
+- 최초 연결 소스: `d74fcd33651d962374ae6c58878f6060841240d3`. 이후 사용자 요구에 따라 일반 앱 진입을 제거하고 기능 직접 연결만 허용했다. 현재 제공 번들은 `/assets/index-D8wLp9TN.js`다. 후속 코드와 검증은 Git 이력 및 `VERIFICATION.md`에 기록한다.
 - Cloudflare Quick Tunnel이 로컬 8791 포트의 Node 서버만 연결한다. 기존 Mac 미리보기 8789 포트는 유지한다.
 - 미리보기 서버의 `APP_ORIGIN`은 위 HTTPS 원점과 정확히 일치한다. `.env.local`을 읽지 않으며 AI·공개 전송 플래그는 false, API 키·Redis 환경변수는 비워서 실행했다.
 - Mac의 인터넷 연결, Node 서버와 터널 프로세스가 실행 중일 때만 사용할 수 있다. 터널을 다시 만들면 주소가 바뀌므로 기존 QR도 교체한다. 상시 공개 배포 주소가 아니다.

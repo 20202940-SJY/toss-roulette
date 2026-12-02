@@ -10,6 +10,7 @@ import {TypeRecommendations} from './TypeRecommendations';
 import {GuardianFeatures} from './GuardianFeatures';
 import {savePersonaCard} from '../savePersonaCard';
 import {PersonaIllustration} from './PersonaIllustration';
+import {ReportActions} from './ReportActions';
 export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:()=>void}){
  const {result,observations}=useAnalysis(state);
  const navigation=useReportNavigation(state.sessionId,Boolean(result));
@@ -50,10 +51,10 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
     <TypeRecommendations typeIds={result.typeIds} onNavigate={navigation.persist}/>
     <GuardianFeatures onNavigate={navigation.persist}/>
     <a ref={moreLink} href="#/protection" onClick={navigation.openMore} className="report-secondary border border-report-line bg-white">더 알아보기 <span aria-hidden="true">→</span></a>
-    <button onClick={restart} className="report-secondary">다시 체험하기</button>
     <p className="px-3 text-[11px] leading-5 text-report-muted">토스의 공식 진단 서비스가 아닌 독립 교육용 체험이에요. 서비스 제공 조건에 따라 기능 이용이 달라질 수 있어요.</p>
    </div>
   </main>
+  {!more&&<ReportActions onRestart={restart}/>}
   {more&&<main className="min-h-dvh bg-report-bg text-report-ink scheme-light page-enter"><div className="mx-auto max-w-phone space-y-3 px-4 pt-3 pb-8"><button onClick={navigation.back} className="min-h-11 px-2 text-sm font-semibold text-report-link">← 결과로 돌아가기</button><header className="px-2 pb-2"><h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">더 알아보기</h1><p className="mt-2 text-sm leading-6 text-report-muted">확인하고, 기록하고, 함께 살펴봐요.</p></header>{(['spending','allowance','study','savings'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}<GuardianFeatures onNavigate={navigation.persist}/>{(['alert','report'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}</div></main>}
  </>;
 }

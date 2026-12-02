@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { ConsentSheet } from "./ConsentSheet";
+import { useEffect, useState } from "react";
 import { IntroRouletteArt } from "./IntroRouletteArt";
 
 const particles = [
@@ -11,8 +10,17 @@ const particles = [
 ];
 
 export function StartScreen({ onStart }: { onStart: (consent?: boolean) => void }) {
-  const [consentOpen,setConsentOpen] = useState(false);
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [aiConsent, setAiConsent] = useState(false);
   const [backNotice, setBackNotice] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/api/config', {signal: controller.signal})
+      .then(response => response.ok ? response.json() : null)
+      .then(config => { if (!controller.signal.aborted) setAiEnabled(config?.aiEnabled === true); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const goBack = () => {
     if (window.history.length > 1) window.history.back();
     else setBackNotice(true);
@@ -56,13 +64,20 @@ export function StartScreen({ onStart }: { onStart: (consent?: boolean) => void 
           {backNotice && <p role="status" className="mt-2 text-xs text-white/70">처음 화면이에요. 창을 닫으면 나갈 수 있어요.</p>}
         </div>
         <footer className="relative px-5 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3">
-          <button type="button" onClick={() => setConsentOpen(true)}
+          {aiEnabled && <div className="mb-3 rounded-xl bg-white/5 p-3 text-left">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" checked={aiConsent} onChange={event => setAiConsent(event.target.checked)} className="size-5 shrink-0 accent-[#3182F6]" aria-describedby="ai-consent-description" />
+              AI 분석 사용에 동의해요 (선택)
+            </label>
+            <p id="ai-consent-description" className="text-xs leading-5 text-white/70">선택하면 가상 금액·숫자·색상·선택 간격의 관찰 기록을 OpenAI에 보내 분석해요. 이름·연락처는 받지 않아요. 선택하지 않아도 바로 체험할 수 있어요.</p>
+            <details className="mt-1 text-xs leading-5 text-white/70"><summary className="cursor-pointer py-2">기록 처리 자세히 보기</summary><p>서버는 분석 결과를 15분, 중복 요청 방지용 식별자와 해시를 24시간 보관해요. 원본 선택 기록은 서버 로그에 남기지 않아요. 이 브라우저 탭에는 다시 보기용 기록이 남아요. OpenAI의 기본 악용 모니터링 로그는 최대 30일 보관될 수 있어요.</p><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noreferrer" className="underline">OpenAI 데이터 처리 안내</a></details>
+          </div>}
+          <button type="button" onClick={() => onStart(aiEnabled && aiConsent)}
             className="h-14 w-full cursor-pointer rounded-2xl bg-[#3182F6] px-4 text-[17px] font-semibold text-white hover:bg-[#2272E3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             테스트 시작하기
           </button>
         </footer>
       </div>
-      {consentOpen && <ConsentSheet onClose={()=>setConsentOpen(false)} onStart={(consent)=>{setConsentOpen(false);onStart(consent);}}/>}
     </main>
   );
 }
