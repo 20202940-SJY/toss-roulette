@@ -30,7 +30,7 @@ export interface TossCatalog {
 }
 
 // Source confirmation and device confirmation are deliberately separate.
-// A generic official app entry is not proof of home or feature arrival.
+// General home links are reference data only and must never become product actions.
 // Never promote device verification from a browser user-agent or redirect alone.
 export const TOSS_CATALOG: TossCatalog = {
   home: {

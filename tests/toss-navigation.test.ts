@@ -14,25 +14,26 @@ import {TOSS_CATALOG} from '../src/toss/links';
 import {renderToStaticMarkup} from 'react-dom/server';
 
 const storageModule=await import('../src/toss/reportViewState').catch(()=>null);
-test('an iPhone alert recommendation visibly separates app entry from the campaign guide',()=>{
+test('an iPhone recommendation without a feature destination has no generic app-open substitute',()=>{
  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator');
  Object.defineProperty(globalThis,'navigator',{value:{userAgent:'iPhone',platform:'iPhone',maxTouchPoints:5},configurable:true});
  const dom=new JSDOM(renderToStaticMarkup(createElement(ProtectionFeature,{id:'alert',reason:'이번 선택에서 잠시 멈춰 보는 데 도움이 돼요.'})));
  try{
   const doc=dom.window.document,primary=doc.querySelector<HTMLAnchorElement>('a.report-primary');
-  assert.equal(primary?.href,'https://toss.im/_m/zdUgXycm');
-  assert.match(primary?.textContent??'',/토스 앱 열기/);
+  assert.equal(primary?.href,'https://toss.im/stop-gambling');
+  assert.equal(doc.querySelectorAll('a[href*="/_m/"]').length,0);
+  assert.doesNotMatch(doc.body.textContent??'',/토스 앱 열기/);
   const guide=doc.querySelector<HTMLAnchorElement>('a[href="https://toss.im/stop-gambling"]');
   assert.ok(guide);assert.equal(guide.closest('details'),null,'Guide must remain visible beside the app action');
   assert.match(guide.textContent??'',/안내 보기/);
   assert.match(doc.body.textContent??'',/송금하려 할 때/,'Recommendation reasons must not hide when the automatic alert appears');
-  assert.match(doc.body.textContent??'',/설치 안내/,'App entry must disclose the official installation fallback');
+  assert.match(doc.body.textContent??'',/앱 화면 직접 연결/,'Missing feature navigation must be explicit');
   assert.notEqual(primary?.target,'_blank');
  }finally{
   dom.window.close();if(original)Object.defineProperty(globalThis,'navigator',original);else delete (globalThis as any).navigator;
  }
 });
-test('verified feature and general app buttons use distinct truthful links with fallback help',()=>{
+test('only a verified feature gets an app link; home proof never creates a primary or secondary button',()=>{
  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator');
  const familyProof=TOSS_CATALOG.features.family.app!.verified,homeProof=TOSS_CATALOG.home.verified;
  Object.defineProperty(globalThis,'navigator',{value:{userAgent:'iPhone',platform:'iPhone',maxTouchPoints:5},configurable:true});
@@ -43,9 +44,13 @@ test('verified feature and general app buttons use distinct truthful links with 
    const doc=new JSDOM(renderToStaticMarkup(createElement(ProtectionFeature,{id}))).window.document;
    const links=[...doc.querySelectorAll('a')];
    const app=links.filter(a=>a.href.includes('/_m/'));
-   assert.equal(app.length,1);assert.notEqual(app[0].target,'_blank');
-   assert.match(app[0].textContent!,id==='family'?/토스에서 가족 보안 지킴이 열기/:/토스 앱 열기/);
-   assert.match(doc.querySelector('summary')!.textContent!,/앱이 열리지 않나요/);
+   assert.equal(app.length,id==='family'?1:0);
+   if(id==='family'){
+    assert.notEqual(app[0].target,'_blank');
+    assert.match(app[0].textContent!,/토스에서 가족 보안 지킴이 열기/);
+    assert.match(doc.querySelector('summary')!.textContent!,/앱이 열리지 않나요/);
+   }
+   assert.doesNotMatch(doc.body.textContent??'',/토스 앱 열기/);
    if(id==='report')assert.match(links[0].textContent!,/신고 페이지 열기/);
   }
  }finally{
