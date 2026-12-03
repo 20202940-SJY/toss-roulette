@@ -52,7 +52,9 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
     const lines = wrap(description, 652);
     context.font = `26px ${font}`;
     const lessonLines = wrap(metaphor, 652);
-    const descriptionTop = 580 + lessonLines.length * 36;
+    const illustrationHeight = 520 * image.naturalHeight / image.naturalWidth;
+    const lessonTop = 180 + illustrationHeight + 39;
+    const descriptionTop = lessonTop + 29 + lessonLines.length * 36;
     canvas.height = descriptionTop + lines.length * 44 + 65;
     context.fillStyle = token("--color-report-surface");
     context.fillRect(0, 0, canvas.width, canvas.height);
@@ -63,10 +65,10 @@ export async function savePersonaCard(card: HTMLElement, title: string) {
     context.fillStyle = token("--color-report-ink");
     context.font = `700 56px ${font}`;
     context.fillText(title, 390, 145, 680);
-    context.drawImage(image, 130, 180, 520, 332);
+    context.drawImage(image, 130, 180, 520, illustrationHeight);
     context.fillStyle = token("--color-report-link");
     context.font = `600 26px ${font}`;
-    lessonLines.forEach((line,i)=>context.fillText(line,390,551+i*36));
+    lessonLines.forEach((line,i)=>context.fillText(line,390,lessonTop+i*36));
     context.fillStyle = token("--color-report-ink");
     context.textAlign = "left";
     context.font = `28px ${font}`;

@@ -1,3 +1,11 @@
+# Current illustration assets
+
+2026-12-03: Six typed-result PNGs supplied by the user from `toss_charactersImage`. Original 600×470 RGBA files copied without editing; filenames mapped to the existing six type IDs. Neutral/mixed/insufficient result artwork remains unchanged.
+
+Display: centered, 224px below 375px viewport width and 232px otherwise, natural aspect ratio, white card background. PNG card export waits for image loading and calculates artwork and text positions from its natural ratio.
+
+## Previous artwork provenance
+
 # Illustration provenance
 
 Built-in image generation tool, 2026-12-01. Seven individual assets saved in `public/personas/` as original 1536×1024 PNGs, approximately 1.1 MB each. Only the displayed type image is loaded. The existing Figma artwork is preserved in source as a loading/error fallback. Figma itself was not modified.

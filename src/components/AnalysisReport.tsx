@@ -9,13 +9,13 @@ import {ProtectionFeature} from './ProtectionFeature';
 import {TypeRecommendations} from './TypeRecommendations';
 import {GuardianFeatures} from './GuardianFeatures';
 import {savePersonaCard} from '../savePersonaCard';
-import {PersonaIllustration} from './PersonaIllustration';
+import {PersonaArtwork} from './PersonaArtwork';
 import {ReportActions} from './ReportActions';
 export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:()=>void}){
  const {result,observations}=useAnalysis(state);
  const navigation=useReportNavigation(state.sessionId,Boolean(result));
  const {details,selectedAxis}=navigation.view,more=navigation.view.page==='more';
- const [saveStatus,setSaveStatus]=useState(''),[saving,setSaving]=useState(false),[imageFailed,setImageFailed]=useState(false);
+ const [saveStatus,setSaveStatus]=useState(''),[saving,setSaving]=useState(false);
  const card=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),moreLink=useRef<HTMLAnchorElement>(null),previous=useRef(more);
  useLayoutEffect(()=>{if(!result)return;if(more)heading.current?.focus({preventScroll:true});else if(previous.current)moreLink.current?.focus({preventScroll:true});previous.current=more;},[more,result]);
  function restart(){navigation.restart();onRestart();}
@@ -29,9 +29,7 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
     <header className="flex min-h-8 items-center px-3 text-sm font-bold">행동 관찰 리포트</header>
     <section className="rounded-3xl border border-report-line bg-white px-4 pt-4 pb-3">
      <div ref={card}><p className="text-xs font-semibold text-report-link">이번 체험에서 닮은 유형</p><h1 className="mt-1 text-[25px] font-bold leading-tight tracking-tight">{title}</h1>
-      <div className="mx-auto my-3 flex h-[150px] w-[224px] min-[375px]:h-[155px] min-[375px]:w-[232px] max-w-full items-center justify-center">
-       {imageFailed?<PersonaIllustration persona="observer"/>:<img src={`/personas/${imageId}.png`} width="1024" height="683" className="h-full w-full object-contain" onError={()=>setImageFailed(true)} alt={imageId==='neutral'?'기록을 차분하게 돌아보는 캐릭터':`${title}을 표현한 둥근 캐릭터`}/>}
-      </div>
+      <PersonaArtwork key={imageId} imageId={imageId} title={title}/>
       <p data-card-description className="text-sm leading-[1.7] break-keep">{description}</p>
       {lessons.map((lesson,i)=><p key={i} data-card-metaphor className="mt-2 text-sm font-semibold leading-6 text-report-link">{lesson}</p>)}
       <p className="mt-3 text-[11px] leading-5 text-report-muted">이번 선택 기록으로 살펴본 교육용 결과예요.<br/>실제 성향이나 중독 위험을 진단하지 않아요.</p>
