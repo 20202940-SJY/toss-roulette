@@ -11,6 +11,7 @@ import {GuardianFeatures} from './GuardianFeatures';
 import {savePersonaCard} from '../savePersonaCard';
 import {PersonaArtwork} from './PersonaArtwork';
 import {ReportActions} from './ReportActions';
+import {InsufficientDataReport} from './InsufficientDataReport';
 export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:()=>void}){
  const {result,observations}=useAnalysis(state);
  const navigation=useReportNavigation(state.sessionId,Boolean(result));
@@ -20,6 +21,8 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
  useLayoutEffect(()=>{if(!result)return;if(more)heading.current?.focus({preventScroll:true});else if(previous.current)moreLink.current?.focus({preventScroll:true});previous.current=more;},[more,result]);
  function restart(){navigation.restart();onRestart();}
  if(!result)return <main className="y2k-report grid min-h-dvh place-items-center bg-report-bg px-6 text-report-ink scheme-light"><div role="status" className="text-center"><div className="mx-auto mb-4 size-9 animate-spin motion-reduce:animate-none rounded-full border-2 border-report-line border-t-report-link"/><h1 className="text-xl font-bold">선택 기록을 살펴보고 있어요</h1><p className="mt-2 text-sm text-report-muted">잠시만 기다려 주세요.</p></div></main>;
+ // Fewer than the minimum rounds: no type at all, only the not-enough-data screen.
+ if(result.status==='insufficient')return <InsufficientDataReport onRestart={restart} rounds={observations.totalRounds}/>;
  const {title,description,imageId,lessons}=presentation(result,observations);
  const moment=(role:'shaken'|'held')=>observations.evidence.find(e=>e.id===result.momentRefs[role])??observations.evidence.find(e=>e.role===role);
  const save=async()=>{if(!card.current||saving)return;setSaving(true);try{await savePersonaCard(card.current,title);setSaveStatus('이미지를 저장했어요. 다운로드 항목을 확인해 주세요.');}catch{setSaveStatus('이미지를 저장하지 못했어요. 다시 눌러 주세요.');}finally{setSaving(false);}};
@@ -36,7 +39,7 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
      </div>
      <button className="report-secondary mt-3" disabled={saving} onClick={()=>void save()}>{saving?'이미지 준비 중…':'↓ 성향 카드 이미지 저장'}</button>
      {saveStatus&&<p role="status" className="mt-2 text-xs leading-5 text-report-muted">{saveStatus}</p>}
-     <p className="mt-2 text-center text-[10px] text-report-muted">{result.source}</p>
+     <p className="mt-2 text-center text-[10px] text-report-muted">{result.source==='AI'?'유형은 선택 기록 규칙으로, 설명은 AI가 정리했어요':'선택 기록 규칙으로 정리한 결과예요'}</p>
     </section>
     <section className="rounded-2xl border border-report-line bg-white">
      <button onClick={navigation.toggleDetails} aria-expanded={details} aria-controls="analysis-details" className="flex min-h-12 w-full items-center justify-between px-4 text-sm font-semibold">내 선택 자세히 보기 <span aria-hidden="true">{details?'⌃':'⌄'}</span></button>

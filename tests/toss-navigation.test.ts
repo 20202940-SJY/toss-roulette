@@ -101,9 +101,9 @@ test('external navigation saves synchronously; report remount, history and resta
  (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
  let scroll=0;Object.defineProperty(dom.window,'scrollY',{get:()=>scroll});dom.window.scrollTo=((_x:number,y:number)=>{scroll=y;}) as any;
  const state=completedSession(),record=toRecord(state),obs=observe(record);
- assert.ok(obs.candidates.includes('illusion_of_control'));
+ assert.equal(obs.typeId,'illusion_of_control');
  const hash=createHash('sha256').update(stableJson(record)).digest('hex');
- const result={...localResult(state.sessionId,hash,'insufficient','observed_pattern'),status:'typed',typeIds:['illusion_of_control'],source:'AI',model:'test-model',evidenceRefs:obs.evidence.filter(e=>e.typeId==='illusion_of_control'&&e.role==='shaken').map(e=>e.id)};
+ const result={...localResult(state.sessionId,hash,obs,'ai_summary'),aiSummary:'숫자를 고른 회차마다 결과를 보기 전에 숫자를 여러 번 바꿨어요.',source:'AI',model:'test-model'};
  let requests=0,restarted=false;
  const fetchBefore=globalThis.fetch;globalThis.fetch=async()=>{requests++;return new Response(JSON.stringify(result));};
  let root=createRoot(dom.window.document.getElementById('root')!);

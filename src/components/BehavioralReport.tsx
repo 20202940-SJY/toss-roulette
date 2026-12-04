@@ -24,7 +24,7 @@ export function BehavioralReport({ data, onRestart, protectionHash }: ReportProp
     value !== null && Number.isFinite(value) && cases > 0,
   ).length;
   if (data.totalRounds < ANALYSIS_CONFIG.reportMinimumRounds || validAxes < ANALYSIS_CONFIG.reportMinimumValidAxes) {
-    return <InsufficientDataReport onRestart={onRestart} />;
+    return <InsufficientDataReport onRestart={onRestart} rounds={data.rounds.length} />;
   }
   return <CompleteReport data={data} onRestart={onRestart} protectionHash={protectionHash} />;
 }

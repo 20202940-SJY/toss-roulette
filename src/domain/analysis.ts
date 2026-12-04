@@ -1,9 +1,10 @@
 import { amountChoices, WHEEL } from '../roulette';
 import { TYPE_IDS, type TypeId } from './catalog';
 import { visibleThroughout, type AnalysisRecord } from './record';
+import { chooseType, typeScores } from './scoring';
 export interface Axis {count:number;opportunities:number;value:number|null}
 export interface Evidence {id:string;typeId:TypeId|null;roundIds:number[];role:'shaken'|'held'|'counter';text:string}
-export interface Observations {axes:Record<TypeId,Axis>;candidates:TypeId[];evidence:Evidence[];totalRounds:number}
+export interface Observations {axes:Record<TypeId,Axis>;scores:Record<TypeId,number>;typeId:TypeId|null;evidence:Evidence[];totalRounds:number}
 export function observe(r:AnalysisRecord):Observations {
  const axes=Object.fromEntries(TYPE_IDS.map(id=>[id,{count:0,opportunities:0,value:null}])) as Record<TypeId,Axis>;
  const evidence:Evidence[]=[];
@@ -40,8 +41,10 @@ export function observe(r:AnalysisRecord):Observations {
    else add('illusion_of_control',[current.id],'counter',`${current.id}회에는 숫자를 반복해서 바꾸지 않았어요.`);
   }
   axes.sensation_seeking.opportunities++;
-  if(current.mode==='number'&&current.stake/current.before>=.5){axes.sensation_seeking.count++;add('sensation_seeking',[current.id],'shaken',`${current.id}회 숫자 선택에 남은 가상 잔액의 절반 이상을 골랐어요.`);}
-  else add('sensation_seeking',[current.id],'counter',`${current.id}회에는 숫자에 잔액 절반 이상을 걸지 않았어요.`);
+  // Presets stop at 5,000, so after balance grows past 10,000 the top preset is the boldest choice available.
+  const topStake=Math.max(...amountChoices(current.before).filter(a=>a<=current.before));
+  if(current.mode==='number'&&(current.stake/current.before>=.5||current.stake===topStake)){axes.sensation_seeking.count++;add('sensation_seeking',[current.id],'shaken',`${current.id}회 숫자 선택에 고를 수 있는 가장 큰 금액이나 남은 가상 잔액의 절반 이상을 골랐어요.`);}
+  else add('sensation_seeking',[current.id],'counter',`${current.id}회에는 숫자에 가장 큰 금액이나 잔액 절반 이상을 걸지 않았어요.`);
   const prev2=rounds[i-2];
   if(prev2&&prev&&prev2.resultSeenAt!==null&&prev.resultSeenAt!==null&&prev.resultSeenAt<=current.controlsEnabledAt&&prev2.resultSeenAt<prev.resultSeenAt&&current.mode==='color'&&WHEEL[prev2.outcome-1].color===WHEEL[prev.outcome-1].color){
    colorOpps.push({a:prev2.id,b:prev.id,c:current.id,follow:current.choice===WHEEL[prev.outcome-1].color});
@@ -53,13 +56,6 @@ export function observe(r:AnalysisRecord):Observations {
  axes.pattern_belief.count=Math.max(following,colorOpps.length-following);
  for(const o of colorOpps)add('pattern_belief',[o.a,o.b,o.c],o.follow===dominant?'shaken':'counter',`${o.a}·${o.b}회에 같은 색이 나온 뒤 ${o.c}회에 ${o.follow?'같은':'다른'} 색을 골랐어요.`);
  for(const id of TYPE_IDS){const axis=axes[id];axis.value=axis.opportunities?axis.count/axis.opportunities:null;}
- const candidates:TypeId[]=[];
- if(rounds.length>=5){
-  for(const id of ['loss_chasing','reward_escalation'] as const)if(axes[id].opportunities>=2&&axes[id].count>=2&&axes[id].value!>=.5)candidates.push(id);
-  if(axes.impulse_reaction.opportunities>=5&&axes.impulse_reaction.count>=3&&axes.impulse_reaction.value!>=.6)candidates.push('impulse_reaction');
-  if(axes.illusion_of_control.count>=2&&axes.illusion_of_control.value!>=.5)candidates.push('illusion_of_control');
-  if(axes.pattern_belief.opportunities>=3&&axes.pattern_belief.count>=3&&axes.pattern_belief.value!>=.8)candidates.push('pattern_belief');
-  if(rounds.filter(x=>x.mode==='number').length/rounds.length>=.7&&axes.sensation_seeking.count>=2)candidates.push('sensation_seeking');
- }
- return {axes,candidates,evidence,totalRounds:rounds.length};
+ // The type is chosen by weighted scores in scoring.ts, never by the AI.
+ return {axes,scores:typeScores(axes),typeId:chooseType(axes,rounds.length),evidence,totalRounds:rounds.length};
 }
