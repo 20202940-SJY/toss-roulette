@@ -9,7 +9,7 @@ import {
   type SessionState,
 } from "../session";
 
-const STORAGE_KEY = "roulette-education-session-v5";
+const STORAGE_KEY = "roulette-education-session-v6-groq";
 
 function readState(): SessionState | null {
   try {

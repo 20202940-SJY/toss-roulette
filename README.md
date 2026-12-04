@@ -21,7 +21,7 @@ npm run dev
 
 웹: http://localhost:5173 / API: http://localhost:8787
 
-서버 전용 `OPENAI_API_KEY`는 로컬 `.env.local` 또는 호스팅 환경변수에 입력하세요. **키에 VITE_ 접두사를 붙이지 마세요.** `.env.local`은 Git에서 제외됩니다.
+서버 전용 `GROQ_API_KEY`는 로컬 `.env.local` 또는 호스팅 환경변수에 입력하세요. **키에 VITE_ 접두사를 붙이지 마세요.** `.env.local`은 Git에서 제외됩니다.
 
 AI 공개 전송을 활성화하려면 연령·동의 안내 운영 정책을 확정한 뒤 `AI_ANALYSIS_ENABLED=true`, `PUBLIC_AI_POLICY_APPROVED=true`를 설정하고 서버를 재시작합니다. 두 값 중 하나라도 false면 UI에서 AI 전송을 제안하지 않습니다. 사용자에게 키를 요청하지 않습니다.
 
@@ -31,7 +31,7 @@ AI 공개 전송을 활성화하려면 연령·동의 안내 운영 정책을 �
 npm run test:ai
 ```
 
-실제 사용자 데이터 없이 합성 기록 1건만 OpenAI로 보내 검증합니다. 키가 없으면 실패 이유만 표시하고 키/원본 기록은 출력하지 않습니다. 모델은 `OPENAI_MODEL=gpt-6.2-sol`, 서버 Responses API + Structured Outputs를 사용하며 SDK 자동 재시도는 꺼져 있습니다. API 사용 요금이 발생할 수 있습니다.
+실제 사용자 데이터 없이 합성 기록 1건만 Groq로 보내 검증합니다. 키가 없으면 실패 이유만 표시하고 키/원본 기록은 출력하지 않습니다. 모델은 `GROQ_MODEL=openai/gpt-oss-20b`, Groq Chat Completions + strict Structured Outputs를 사용합니다. 자동 재시도·유료 API 대체는 없으며 무료 한도 초과 시 기본 기록 요약으로 돌아갑니다. 무료 여부는 Groq 계정 요금제에 따릅니다. 설정은 [Groq 안내](docs/GROQ_SETUP.md)를 참고하세요.
 
 ## 구현한 흐름
 
@@ -81,7 +81,7 @@ Node를 실행할 수 있는 호스팅이 필요합니다. 정적 `dist/`만 올
 - [도박 의심 계좌 송금 알림](https://toss.im/stop-gambling): 더 알아보기의 자동 경고 안내입니다. 켜기 버튼이나 일반 앱 열기로 가장하지 않습니다.
 - [토스뱅크 불법도박 계좌 신고](https://www.tossbank.com/stopgambling): 토스뱅크 계좌에 해당.
 - [TDS](https://developers-apps-in-toss.toss.im/design/components), [UI/UX](https://developers-apps-in-toss.toss.im/design/consumer-ux-guide), [디자인 도구](https://developers-apps-in-toss.toss.im/design/prepare/design), [UI Kit 라이선스](https://developers-apps-in-toss.toss.im/design/prepare/figma-ui-license): 배치 원칙 참고. 독립 웹에 제한된 TDS 라이브러리를 복제하지 않고 프로젝트 공통 UI로 구현했습니다.
-- [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [데이터 처리](https://developers.openai.com/api/docs/guides/your-data): `store:false`는 공급자 로그까지 없애는 설정이 아닙니다.
+- [Groq Structured Outputs](https://console.groq.com/docs/structured-outputs), [데이터 처리](https://console.groq.com/docs/your-data): 기본 비보관 정책에도 장애 조사·악용 방지 예외가 있습니다.
 - [Redis REST API](https://upstash.com/docs/redis/features/restapi): 원자적 Lua 연산을 사용하는 운영 저장소 어댑터.
 
 검증 기록은 `docs/VERIFICATION.md`를 참고하세요.

@@ -69,8 +69,8 @@ export function StartScreen({ onStart }: { onStart: (consent?: boolean) => void 
               <input type="checkbox" checked={aiConsent} onChange={event => setAiConsent(event.target.checked)} className="size-5 shrink-0 accent-[#3182F6]" aria-describedby="ai-consent-description" />
               AI 분석 사용에 동의해요 (선택)
             </label>
-            <p id="ai-consent-description" className="text-xs leading-5 text-white/70">선택하면 가상 금액·숫자·색상·선택 간격의 관찰 기록을 OpenAI에 보내 분석해요. 이름·연락처는 받지 않아요. 선택하지 않아도 바로 체험할 수 있어요.</p>
-            <details className="mt-1 text-xs leading-5 text-white/70"><summary className="cursor-pointer py-2">기록 처리 자세히 보기</summary><p>서버는 분석 결과를 15분, 중복 요청 방지용 식별자와 해시를 24시간 보관해요. 원본 선택 기록은 서버 로그에 남기지 않아요. 이 브라우저 탭에는 다시 보기용 기록이 남아요. OpenAI의 기본 악용 모니터링 로그는 최대 30일 보관될 수 있어요.</p><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noreferrer" className="underline">OpenAI 데이터 처리 안내</a></details>
+            <p id="ai-consent-description" className="text-xs leading-5 text-white/70">선택하면 가상 금액·숫자·색상·선택 간격의 관찰 기록을 Groq에 보내 분석해요. 이름·연락처는 받지 않아요. 선택하지 않아도 바로 체험할 수 있어요.</p>
+            <details className="mt-1 text-xs leading-5 text-white/70"><summary className="cursor-pointer py-2">기록 처리 자세히 보기</summary><p>서버는 분석 결과를 15분, 중복 요청 방지용 식별자와 해시를 24시간 보관해요. 원본 선택 기록은 서버 로그에 남기지 않아요. 이 브라우저 탭에는 다시 보기용 기록이 남아요. Groq는 일반 분석 입력·출력을 기본적으로 보관하지 않지만, 장애 조사나 악용 방지를 위해 일시적으로 보관할 수 있어요.</p><a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer" className="underline">Groq 데이터 처리 안내</a></details>
           </div>}
           <button type="button" onClick={() => onStart(aiEnabled && aiConsent)}
             className="h-14 w-full cursor-pointer rounded-2xl bg-[#3182F6] px-4 text-[17px] font-semibold text-white hover:bg-[#2272E3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">

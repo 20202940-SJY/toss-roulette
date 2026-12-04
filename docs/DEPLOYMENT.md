@@ -1,3 +1,7 @@
+# 2026-12-04 Groq 전환
+
+현재 제공업체는 Groq입니다. `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-20b`를 사용합니다. 아래 OpenAI 관련 내용은 이전 배포 기록입니다. 현재 설정 및 활성화 절차는 [GROQ_SETUP.md](GROQ_SETUP.md)를 따릅니다.
+
 # Render 배포 준비
 
 현재는 배포 설정과 로컬 검증을 준비한 상태다. 2026-12-02에 iPhone Safari 접속을 위한 임시 HTTPS 미리보기를 열었다. Git 원격 저장소는 [20202940-SJY/toss-roulette](https://github.com/20202940-SJY/toss-roulette)의 공개 `main` 브랜치로 연결했다. 정식 호스팅 계정, 고정 공개 주소, 운영 OpenAI 키, 공유 Redis는 아직 연결되지 않았다. 공개 출시와 공개 웹에서의 iPhone 앱 복귀 검증은 미완료다. Android 실기기 검증은 사용자 요청으로 제외했다.

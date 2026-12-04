@@ -6,7 +6,7 @@ import {localResult,stableJson,validateModelResult,type AnalysisResult} from '..
 import type {AnalysisStore} from './store';
 export type Provider=(observations:Observations,signal:AbortSignal)=>Promise<unknown>;
 const envelope=z.strictObject({requestKey:z.string().uuid(),consent:z.boolean(),record:z.unknown()});
-export function createAnalyzer({enabled,store,provider,model='gpt-6.2-sol',timeoutMs=10000}:{enabled:boolean;store:AnalysisStore;provider:Provider;model?:string;timeoutMs?:number}){
+export function createAnalyzer({enabled,store,provider,model='openai/gpt-oss-20b',timeoutMs=10000}:{enabled:boolean;store:AnalysisStore;provider:Provider;model?:string;timeoutMs?:number}){
  return async function analyze(input:unknown):Promise<AnalysisResult>{
   const req=envelope.parse(input),record=parseRecord(req.record);
   if(record.sessionId!==req.requestKey)throw new Error('key conflict');
