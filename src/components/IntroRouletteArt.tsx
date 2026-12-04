@@ -11,16 +11,16 @@ const sectors = Array.from({ length: 6 }, (_, index) => {
 
 export function IntroRouletteArt() {
   return (
-    <svg viewBox="0 0 280 280" className="h-full w-full overflow-visible" role="img" aria-label="코랄과 차콜 여섯 칸으로 만든 입체적인 교육용 룰렛">
+    <svg viewBox="0 0 280 280" className="h-full w-full overflow-visible" role="img" aria-label="핑크와 블루 여섯 칸으로 만든 입체적인 교육용 룰렛">
       <defs>
         <linearGradient id="intro-rim" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#8D9AB4" /><stop offset=".35" stopColor="#53617C" /><stop offset="1" stopColor="#26344D" />
+          <stop stopColor="#FFFFFF" /><stop offset=".35" stopColor="#C5D2FF" /><stop offset="1" stopColor="#8E9FE7" />
         </linearGradient>
         <linearGradient id="intro-coral" x1="0" y1="0" x2=".8" y2="1">
-          <stop stopColor="#E78187" /><stop offset="1" stopColor="#C95763" />
+          <stop stopColor="#FFB0CF" /><stop offset="1" stopColor="#EC7FAE" />
         </linearGradient>
         <linearGradient id="intro-charcoal" x1="0" y1="0" x2=".7" y2="1">
-          <stop stopColor="#424755" /><stop offset="1" stopColor="#252A35" />
+          <stop stopColor="#A8AEF0" /><stop offset="1" stopColor="#727ED0" />
         </linearGradient>
         <radialGradient id="intro-hub" cx=".35" cy=".25" r=".8">
           <stop stopColor="#D8E0EC" /><stop offset=".5" stopColor="#A1ADC2" /><stop offset="1" stopColor="#5C6A84" />
@@ -33,16 +33,16 @@ export function IntroRouletteArt() {
       <g transform="translate(140 139) rotate(-14) scale(1 .88) translate(-140 -130)">
         <circle cx="140" cy="145" r="112" fill="#172237" />
         <circle cx="140" cy="138" r="112" fill="#293750" />
-        <circle cx="140" cy="130" r="112" fill="url(#intro-rim)" stroke="#64738D" strokeWidth="1.5" />
-        <circle cx="140" cy="130" r="103" fill="#182338" stroke="#26324A" strokeWidth="3" />
+        <circle cx="140" cy="130" r="112" fill="url(#intro-rim)" stroke="#F9FAFF" strokeWidth="1.5" />
+        <circle cx="140" cy="130" r="103" fill="#F0F3FF" stroke="#DEE5FF" strokeWidth="3" />
         {sectors.map(({ path, x, y }, index) => (
           <g key={index}>
-            <path d={path} fill={index % 2 ? "url(#intro-charcoal)" : "url(#intro-coral)"} stroke="#273044" strokeWidth="2" />
+            <path d={path} fill={index % 2 ? "url(#intro-charcoal)" : "url(#intro-coral)"} stroke="#FFFFFF" strokeWidth="2" />
             <text x={x} y={y} fill="#FFFFFF" fontSize="20" fontWeight="700" textAnchor="middle" dominantBaseline="central" transform={`rotate(14 ${x} ${y})`}>{index + 1}</text>
           </g>
         ))}
         <circle cx="140" cy="134" r="34" fill="#263247" opacity=".65" />
-        <circle cx="140" cy="130" r="33" fill="#586780" stroke="#8795AD" strokeWidth="1.5" />
+        <circle cx="140" cy="130" r="33" fill="#DCE4FF" stroke="#8795AD" strokeWidth="1.5" />
         <circle cx="140" cy="126" r="25" fill="url(#intro-hub)" />
         <circle cx="140" cy="125" r="7" fill="#DCE4F0" />
         <path d="M128 14Q140 8 152 14L140 40Z" fill="#F4F7FF" stroke="#B6C2D5" strokeWidth="1" strokeLinejoin="round" />

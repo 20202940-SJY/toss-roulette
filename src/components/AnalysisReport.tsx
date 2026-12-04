@@ -19,12 +19,12 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
  const card=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),moreLink=useRef<HTMLAnchorElement>(null),previous=useRef(more);
  useLayoutEffect(()=>{if(!result)return;if(more)heading.current?.focus({preventScroll:true});else if(previous.current)moreLink.current?.focus({preventScroll:true});previous.current=more;},[more,result]);
  function restart(){navigation.restart();onRestart();}
- if(!result)return <main className="grid min-h-dvh place-items-center bg-report-bg px-6 text-report-ink scheme-light"><div role="status" className="text-center"><div className="mx-auto mb-4 size-9 animate-spin motion-reduce:animate-none rounded-full border-2 border-report-line border-t-report-link"/><h1 className="text-xl font-bold">선택 기록을 살펴보고 있어요</h1><p className="mt-2 text-sm text-report-muted">잠시만 기다려 주세요.</p></div></main>;
+ if(!result)return <main className="y2k-report grid min-h-dvh place-items-center bg-report-bg px-6 text-report-ink scheme-light"><div role="status" className="text-center"><div className="mx-auto mb-4 size-9 animate-spin motion-reduce:animate-none rounded-full border-2 border-report-line border-t-report-link"/><h1 className="text-xl font-bold">선택 기록을 살펴보고 있어요</h1><p className="mt-2 text-sm text-report-muted">잠시만 기다려 주세요.</p></div></main>;
  const {title,description,imageId,lessons}=presentation(result,observations);
  const moment=(role:'shaken'|'held')=>observations.evidence.find(e=>e.id===result.momentRefs[role])??observations.evidence.find(e=>e.role===role);
  const save=async()=>{if(!card.current||saving)return;setSaving(true);try{await savePersonaCard(card.current,title);setSaveStatus('이미지를 저장했어요. 다운로드 항목을 확인해 주세요.');}catch{setSaveStatus('이미지를 저장하지 못했어요. 다시 눌러 주세요.');}finally{setSaving(false);}};
  return <>
-  <main hidden={more} className="min-h-dvh bg-report-bg text-report-ink scheme-light result-enter">
+  <main hidden={more} className="y2k-report min-h-dvh bg-report-bg text-report-ink scheme-light result-enter">
    <div className="mx-auto w-full max-w-phone space-y-2 min-[375px]:space-y-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-8">
     <header className="flex min-h-8 items-center px-3 text-sm font-bold">행동 관찰 리포트</header>
     <section className="rounded-3xl border border-report-line bg-white px-4 pt-4 pb-3">
@@ -53,6 +53,6 @@ export function AnalysisReport({state,onRestart}:{state:SessionState;onRestart:(
    </div>
   </main>
   {!more&&<ReportActions onRestart={restart}/>}
-  {more&&<main className="min-h-dvh bg-report-bg text-report-ink scheme-light page-enter"><div className="mx-auto max-w-phone space-y-3 px-4 pt-3 pb-8"><button onClick={navigation.back} className="min-h-11 px-2 text-sm font-semibold text-report-link">← 결과로 돌아가기</button><header className="px-2 pb-2"><h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">더 알아보기</h1><p className="mt-2 text-sm leading-6 text-report-muted">확인하고, 기록하고, 함께 살펴봐요.</p></header>{(['spending','allowance','study','savings'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}<GuardianFeatures onNavigate={navigation.persist}/>{(['alert','report'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}</div></main>}
+  {more&&<main className="y2k-report min-h-dvh bg-report-bg text-report-ink scheme-light page-enter"><div className="mx-auto max-w-phone space-y-3 px-4 pt-3 pb-8"><button onClick={navigation.back} className="min-h-11 px-2 text-sm font-semibold text-report-link">← 결과로 돌아가기</button><header className="px-2 pb-2"><h1 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">더 알아보기</h1><p className="mt-2 text-sm leading-6 text-report-muted">확인하고, 기록하고, 함께 살펴봐요.</p></header>{(['spending','allowance','study','savings'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}<GuardianFeatures onNavigate={navigation.persist}/>{(['alert','report'] as const).map(id=><ProtectionFeature key={id} id={id} onNavigate={navigation.persist}/>)}</div></main>}
  </>;
 }

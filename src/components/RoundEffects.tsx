@@ -7,7 +7,6 @@ export type ResultEffect = { id: string; kind: "win" | "miss" };
 function MissStorm({ id }: { id: string }) {
   return (
     <div aria-hidden="true" data-miss-burst={id} data-storm-effect={id} className="pointer-events-none fixed inset-0 z-50 overflow-hidden motion-reduce:hidden">
-      <div className="storm-tint" />
       <svg className="storm-clouds" viewBox="0 0 420 160" fill="none">
         <path d="M42 135C18 135 3 118 3 96C3 73 20 54 43 52C48 25 75 10 101 20C119-2 157 3 174 28C197 10 232 20 244 43C267 23 300 28 314 51C346 36 379 54 382 81C407 86 424 106 413 124C407 135 395 139 377 139Z" fill="#42536C" stroke="#A7BDD6" strokeOpacity=".35" strokeWidth="2" />
         <path d="M44 74C50 42 80 33 105 47C123 23 155 31 166 55C194 35 225 50 230 76C253 55 287 64 297 88C325 69 356 80 366 103C338 122 296 126 260 117C222 135 175 128 149 112C111 128 73 111 58 96C41 100 29 91 30 80Z" fill="#71849D" opacity=".65" />

@@ -58,6 +58,7 @@ function SessionFlow({ state, dispatch, start, reset }: ReturnType<typeof useSes
   return (
     <main className="arcade-game bg-app text-ink" data-spinning={Boolean(state.pending)}>
       <ArcadeAtmosphere />
+      <div className="y2k-stars" aria-hidden="true">✦</div>
       <RoundEffects round={lastRound} showResult={Boolean(shownRound)} />
       <div className="page-enter mx-auto flex min-h-dvh w-full max-w-phone flex-col">
         <Header onEnd={exit} />

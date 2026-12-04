@@ -26,11 +26,11 @@ export function StartScreen({ onStart }: { onStart: (consent?: boolean) => void 
     else setBackNotice(true);
   };
   return (
-    <main className="min-h-dvh bg-linear-to-b from-[#1B2A4A] to-[#0E1628] font-[Pretendard,sans-serif] text-white">
+    <main className="y2k-intro min-h-dvh bg-linear-to-b from-[#1B2A4A] to-[#0E1628] font-[Pretendard,sans-serif] text-white">
       <div className="relative mx-auto grid min-h-dvh w-full max-w-phone grid-rows-[auto_1fr_auto] overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {particles.map(([x, y, size, opacity], index) => (
-            <span key={index} className="absolute rounded-full bg-white"
+            <span key={index} className="y2k-star absolute bg-white"
               style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, opacity, filter: index % 3 === 0 ? "blur(2px)" : "blur(.4px)" }} />
           ))}
         </div>

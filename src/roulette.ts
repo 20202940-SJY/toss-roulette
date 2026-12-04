@@ -10,7 +10,7 @@ export const WHEEL: readonly WheelCell[] = [
 ];
 
 export const TOTAL_AREAS = WHEEL.length;
-export const COLOR_LABELS = { red: "빨강", black: "검정" } satisfies Record<RouletteColor, string>;
+export const COLOR_LABELS = { red: "핑크", black: "블루" } satisfies Record<RouletteColor, string>;
 export const COLOR_FILLS = {
   red: "var(--color-roulette-red)",
   black: "var(--color-roulette-black)",

@@ -69,33 +69,33 @@ export function RouletteWheel({
       >
         {arcade && <defs>
           <linearGradient id={`${materialId}-chrome`} x1=".1" y1="0" x2=".85" y2="1">
-            <stop stopColor="#d9eeff" /><stop offset=".12" stopColor="#91b4d6" /><stop offset=".27" stopColor="#283b56" /><stop offset=".45" stopColor="#070e1d" /><stop offset=".61" stopColor="#8ca6c4" /><stop offset=".72" stopColor="#405c7b" /><stop offset=".86" stopColor="#0c1527" /><stop offset="1" stopColor="#526a87" />
+            <stop stopColor="#ffffff" /><stop offset=".12" stopColor="#e9ecff" /><stop offset=".27" stopColor="#b9c7fc" /><stop offset=".45" stopColor="#edf0ff" /><stop offset=".61" stopColor="#ffffff" /><stop offset=".72" stopColor="#a3b5f2" /><stop offset=".86" stopColor="#dce4ff" /><stop offset="1" stopColor="#f5f7ff" />
           </linearGradient>
           <linearGradient id={`${materialId}-red`} x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#f26479" /><stop offset=".35" stopColor="#d9314e" /><stop offset=".8" stopColor="#ac1e3b" /><stop offset="1" stopColor="#75162d" />
+            <stop stopColor="#ffb0cf" /><stop offset=".35" stopColor="#f78fba" /><stop offset=".8" stopColor="#ed7fae" /><stop offset="1" stopColor="#d9719c" />
           </linearGradient>
           <linearGradient id={`${materialId}-black`} x1="0" y1="0" x2="1" y2="1">
-            <stop stopColor="#3e536f" /><stop offset=".45" stopColor="#1a293e" /><stop offset="1" stopColor="#0b1424" />
+            <stop stopColor="#b5b6f2" /><stop offset=".45" stopColor="#989bdf" /><stop offset="1" stopColor="#7c84ca" />
           </linearGradient>
           <linearGradient id={`${materialId}-pointer`} x1="0" y1="0" x2=".8" y2="1">
             <stop stopColor="#fff" /><stop offset=".45" stopColor="#d6e6fa" /><stop offset="1" stopColor="#526886" />
           </linearGradient>
           <radialGradient id={`${materialId}-hub`} cx=".3" cy=".2" r=".9">
-            <stop stopColor="#9fb6d1" /><stop offset=".2" stopColor="#46607d" /><stop offset=".55" stopColor="#15253b" /><stop offset=".8" stopColor="#07121f" /><stop offset="1" stopColor="#6a85a5" />
+            <stop stopColor="#ffffff" /><stop offset=".2" stopColor="#c5c8ff" /><stop offset=".55" stopColor="#969fe9" /><stop offset=".8" stopColor="#7e8ad6" /><stop offset="1" stopColor="#d8e0ff" />
           </radialGradient>
         </defs>}
         <circle cx="150" cy="150" r="144" fill={arcade ? material("chrome") : "var(--color-surface)"} stroke={arcade ? "#b6d7f2" : "var(--color-rim)"} strokeWidth={arcade ? 1.5 : 1} />
         {arcade && <g aria-hidden="true" pointerEvents="none">
-          <circle cx="150" cy="150" r="141" fill="none" stroke="#09101b" strokeWidth="2" />
-          <circle className="arcade-wheel-lights" cx="150" cy="150" r="139" fill="none" stroke="#57e4ff" strokeWidth="3" strokeDasharray="12 54" transform="rotate(-30 150 150)" />
+          <circle cx="150" cy="150" r="141" fill="none" stroke="#d9e2ff" strokeWidth="2" />
+          <circle className="arcade-wheel-lights" cx="150" cy="150" r="139" fill="none" stroke="#ffffff" strokeWidth="3" strokeDasharray="12 54" transform="rotate(-30 150 150)" />
           <path className="arcade-wheel-reflection" d="M 29 76 A 142 142 0 0 1 224 26" fill="none" stroke="#d6f8ff" strokeWidth="2" />
         </g>}
         <circle
           cx="150"
           cy="150"
           r="136"
-          fill={arcade ? "#071222" : "var(--color-recess)"}
-          stroke={arcade ? "#07101e" : "var(--color-line)"}
+          fill={arcade ? "#f5f7ff" : "var(--color-recess)"}
+          stroke={arcade ? "#e6ebff" : "var(--color-line)"}
           strokeWidth="4"
         />
         <g
@@ -172,7 +172,7 @@ export function RouletteWheel({
             cy="150"
             r="43"
             fill={arcade ? material("chrome") : "var(--color-surface)"}
-            stroke={arcade ? "#0a1324" : "var(--color-rim)"}
+            stroke={arcade ? "#fff" : "var(--color-rim)"}
             strokeWidth="4"
           />
           <circle
