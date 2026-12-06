@@ -94,16 +94,56 @@
 }
 
 .coin-drop-particle {
-  animation: coin-drop 900ms linear both;
-  filter: drop-shadow(0 1px 1px #08070533);
+  /* Two animations so opacity never splits the transform easing segments. */
+  animation-name: coin-fall, coin-fade;
+  animation-duration: 900ms;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  /* Contact shadow plus a faint warm-gold halo: a soft glow, never a white flash. */
+  filter: drop-shadow(0 2px 1.5px #1a0f0255) drop-shadow(0 0 8px #f5b94270);
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+.coin-drop-sway {
+  display: block;
+  animation: coin-sway 900ms ease-in-out both;
   will-change: transform;
 }
-@keyframes coin-drop {
-  0% { opacity: 0; transform: translate3d(0, -16px, 0) rotate(var(--coin-tilt)) rotateY(0deg); }
-  8% { opacity: .94; }
-  34% { transform: translate3d(var(--coin-sway), 28dvh, 0) rotate(calc(var(--coin-turn) * .34)) rotateY(105deg); }
-  68% { transform: translate3d(calc(var(--coin-sway) * -.45), 64dvh, 0) rotate(calc(var(--coin-turn) * .68)) rotateY(220deg); }
-  100% { opacity: .94; transform: translate3d(var(--coin-drift), calc(100dvh + 112px), 0) rotate(var(--coin-turn)) rotateY(340deg); }
+.coin-drop-spin {
+  display: block;
+  transform-style: preserve-3d;
+  animation: coin-flip 300ms linear both;
+  will-change: transform, filter;
+}
+.coin-drop-spin > svg { display: block; }
+/* Heavy metal coin: accelerates like gravity, squashes on impact, makes one short bounce, then wobbles flat. */
+@keyframes coin-fall {
+  0% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(.45, 0, .9, .45); }
+  68% { transform: translate3d(var(--coin-drift), var(--coin-land), 0) scale(1.12, .82); animation-timing-function: cubic-bezier(.15, .65, .35, 1); }
+  79% { transform: translate3d(var(--coin-drift), calc(var(--coin-land) - var(--coin-bounce)), 0) scale(.97, 1.04) rotate(calc(var(--coin-wobble) * -.4)); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  87% { transform: translate3d(var(--coin-drift), var(--coin-land), 0) scale(1.05, .93) rotate(var(--coin-wobble)); animation-timing-function: ease-out; }
+  93% { transform: translate3d(var(--coin-drift), var(--coin-land), 0) rotate(calc(var(--coin-wobble) * -.5)); animation-timing-function: ease-in-out; }
+  100% { transform: translate3d(var(--coin-drift), var(--coin-land), 0) rotate(0deg); }
+}
+@keyframes coin-fade {
+  0% { opacity: 0; }
+  6%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* Side-to-side drift while airborne; settles before impact. */
+@keyframes coin-sway {
+  0% { transform: translateX(0); }
+  22% { transform: translateX(var(--coin-sway)); }
+  46% { transform: translateX(calc(var(--coin-sway) * -.7)); }
+  66%, 100% { transform: translateX(calc(var(--coin-sway) * .15)); }
+}
+/* One full Y-axis flip; edge-on frames are compressed and slightly darker, face-on frames gently brighten (no flash). */
+@keyframes coin-flip {
+  0% { transform: perspective(140px) rotateZ(var(--coin-tilt)) rotateY(0deg); filter: brightness(1.05); }
+  25% { transform: perspective(140px) rotateZ(var(--coin-tilt)) rotateY(90deg) scaleX(.86); filter: brightness(.8); }
+  50% { transform: perspective(140px) rotateZ(var(--coin-tilt)) rotateY(180deg); filter: brightness(.95); }
+  75% { transform: perspective(140px) rotateZ(var(--coin-tilt)) rotateY(270deg) scaleX(.86); filter: brightness(.8); }
+  100% { transform: perspective(140px) rotateZ(var(--coin-tilt)) rotateY(360deg); filter: brightness(1.05); }
 }
 
 .storm-tint {
