@@ -12,7 +12,7 @@ test('late results cannot bind to another session or changed records',()=>{
 });
 test('the type comes from the rules even without AI, and the description uses observed records',()=>{
  assert.deepEqual(base.typeIds,['loss_chasing']);assert.equal(resultTitle(base),'손실 추격형');
- assert.match(resultDescription(base,obs),/^이번 체험에서는 1회 불일치 뒤 2회에 가상 금액을 높였어요/);
+ assert.match(resultDescription(base,obs),/^이번 체험에서 손실 추격형으로 정리된 건 이런 기록 때문이에요\. 미당첨 직후 이어진 2번 중 2번 다음 금액을 올렸어요\./);
  assert.equal(featureForType('loss_chasing'),'spending');assert.equal(featureForType('pattern_belief'),'study');assert.equal(featureForType('sensation_seeking'),null);
 });
 test('a valid AI summary replaces only the description',()=>{

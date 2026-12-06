@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {parseRecord} from '../src/domain/record';
 import {observe,type Observations} from '../src/domain/analysis';
-import {localResult,stableJson,summarySchema,validateSummary,type AnalysisResult} from '../src/domain/result';
+import {localResult,stableJson,summaryFacts,summarySchema,validateSummary,type AnalysisResult} from '../src/domain/result';
 import type {AnalysisStore} from './store';
 export type Provider=(observations:Observations,signal:AbortSignal)=>Promise<unknown>;
 const envelope=z.strictObject({requestKey:z.string().uuid(),consent:z.boolean(),record:z.unknown()});
@@ -26,7 +26,7 @@ export function createAnalyzer({enabled,store,provider,model='openai/gpt-oss-20b
   const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
   try{
    const raw=await Promise.race([provider(obs,controller.signal),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error('timeout'));},Math.min(timeoutMs,10000));})]);
-   result={...local('ai_summary'),aiSummary:validateSummary(summarySchema.parse(raw).summary),source:'AI',model};
+   result={...local('ai_summary'),aiSummary:validateSummary(summarySchema.parse(raw).summary,summaryFacts(obs)),source:'AI',model};
   }catch(error){result=local(error instanceof Error&&error.message==='timeout'?'timeout':'provider_or_validation');}
   finally{if(timer)clearTimeout(timer);await store.release(req.requestKey).catch(()=>{});}
   await store.finish(req.requestKey,result);

@@ -1,14 +1,23 @@
 import { z } from 'zod';
 import {TYPES,TYPE_IDS,type TypeId} from './catalog';
 import type { Observations } from './analysis';
+import {hasUnlistedNumber,templateExplanation,type MetricFact} from './behaviorMetrics';
 
 /** The AI only writes the card description for a type the scoring rules already chose. */
 export const summarySchema=z.strictObject({summary:z.string()});
 export const SUMMARY_MIN=20,SUMMARY_MAX=260;
-const forbidden=/https?:|www\.|[<>{}]|중독|진단|치료|장애|환자|질환|확률|%/;
-export function validateSummary(input:unknown):string {
+// Diagnoses and labels do not belong on a youth prevention-education card.
+const forbidden=/https?:|www\.|[<>{}]|중독|진단|치료|장애|환자|질환|확률|%|도박 성향|도박꾼|위험군|고위험|확정|병적|문제 도박|성격|의지가 약/;
+/** With facts, every number in the summary must appear in the aggregated facts (no invented counts). */
+/** Every sentence and count sent to the AI; numbers in its summary must come from here. */
+export function summaryFacts(obs:Observations):MetricFact[] {
+ const axisCounts=Object.values(obs.axes).map(a=>`${a.count} ${a.opportunities}`).join(' ');
+ return [...obs.facts,...obs.evidence.map(e=>({id:e.id,typeIds:[],text:e.text})),{id:'counts',typeIds:[],text:`${obs.totalRounds} ${axisCounts}`}];
+}
+export function validateSummary(input:unknown,facts?:readonly MetricFact[]):string {
  const text=z.string().parse(input).replace(/\s+/g,' ').trim();
  if(text.length<SUMMARY_MIN||text.length>SUMMARY_MAX||!/[가-힣]/.test(text)||forbidden.test(text))throw new Error('Invalid summary');
+ if(facts&&hasUnlistedNumber(text,facts))throw new Error('Unlisted number');
  return text;
 }
 
@@ -36,9 +45,9 @@ export function resultDescription(result:AnalysisResult,obs:Observations):string
  if(result.aiSummary)return result.aiSummary;
  const id=result.typeIds[0];
  if(id){
-  const texts=result.evidenceRefs.map(ref=>obs.evidence.find(e=>e.id===ref)?.text).filter(Boolean);
-  // The closest type can win without a single strong moment; say so instead of inventing one.
-  return texts.length?'이번 체험에서는 '+texts.join(' '):`이번 체험에서는 '${TYPES[id].axis}' 특징이 여섯 유형 중 가장 가깝게 나타났어요.`;
+  // Explain why this type came out with the aggregated numbers from this record.
+  if(obs.facts.length)return templateExplanation([id],obs.facts);
+  return `이번 체험에서는 '${TYPES[id].axis}' 특징이 여섯 유형 중 가장 가깝게 나타났어요.`;
  }
  return `이번 체험에서는 ${obs.totalRounds}번의 선택을 남겼어요. 유형을 살펴보려면 선택 기록이 조금 더 필요해요.`;
 }
@@ -65,7 +74,7 @@ export function bindResult(input:unknown,sessionId:string,recordHash:string,obs:
  if(r.aiSummary===null){if(r.source!=='기본 기록 요약')throw new Error('Invalid provenance');}
  else{
   if(r.status!=='typed'||r.source!=='AI'||!r.model)throw new Error('Invalid provenance');
-  if(validateSummary(r.aiSummary)!==r.aiSummary)throw new Error('Invalid summary');
+  if(validateSummary(r.aiSummary,summaryFacts(obs))!==r.aiSummary)throw new Error('Invalid summary');
  }
  return r;
 }
