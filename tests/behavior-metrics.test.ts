@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {observe} from '../src/domain/analysis';
-import {bindResult,localResult,resultDescription,summaryFacts,validateSummary} from '../src/domain/result';
+import {createHash} from 'node:crypto';
+import {bindResult,localResult,resultDescription,stableJson,summaryFacts,validateSummary} from '../src/domain/result';
 import {createAnalyzer} from '../server/analyze';
 import {MemoryStore} from '../server/store';
 import {fixture,lossFixture} from './fixtures';
@@ -46,4 +47,37 @@ test('server falls back to the numeric template when the AI invents a count',asy
  const result=await run({requestKey:record.sessionId,consent:true,record});
  assert.equal(result.aiSummary,null);assert.deepEqual(result.typeIds,['loss_chasing']);
  assert.match(resultDescription(result,obs),/미당첨 직후 이어진 2번 중 2번/);
+});
+
+const impulseRecord=()=>fixture(Array.from({length:6},()=>({delay:1000})));
+const legacy='이번 체험에서는 3회에 선택이 가능해진 뒤 1.5초 안에 다음 결과를 확인했어요. 4회에도 바로 넘어갔어요.';
+
+test('impulse card (also the saved PNG text) shows numeric metrics, never the old per-round sentence',async()=>{
+ const {presentation}=await import('../src/domain/presentation');
+ const obs=observe(impulseRecord());
+ const {description}=presentation(localResult(lossFixture().sessionId,hash,obs,'disabled'),obs);
+ assert.doesNotMatch(description,/회에 선택이 가능해진 뒤|다음 결과를 확인했어요/);
+ assert.match(description,/5번 중 5번은.*1\.5초 안에.*2회부터 6회까지 5번 연속/);
+});
+
+test('AI summaries that copy the old per-round sentence are rejected',async()=>{
+ const record=impulseRecord(),obs=observe(record);
+ assert.throws(()=>validateSummary(legacy,summaryFacts(obs)));
+ const run=createAnalyzer({enabled:true,store:new MemoryStore(),provider:async()=>({summary:legacy})});
+ const result=await run({requestKey:record.sessionId,consent:true,record});
+ assert.equal(result.aiSummary,null);assert.match(resultDescription(result,obs),/충동 반응형으로 정리된/);
+});
+
+test('results cached under the old prompt drop their AI text and rebuild the numeric description',async()=>{
+ const record=impulseRecord(),obs=observe(record);
+ const old={...localResult(record.sessionId,hash,obs,'ai_summary'),promptVersion:'type-summary-v1',aiSummary:'숫자 없이 빠르게 다음 회차로 넘어간 장면이 여러 번 있었어요.',source:'AI',model:'m'};
+ const bound=bindResult(JSON.parse(JSON.stringify(old)),record.sessionId,hash,obs);
+ assert.equal(bound.promptVersion,'type-summary-v2');assert.equal(bound.aiSummary,null);assert.equal(bound.source,'기본 기록 요약');
+ assert.match(resultDescription(bound,obs),/5번 중 5번은/);
+ // The server store returns its cached copy migrated as well, without calling the AI again.
+ const store=new MemoryStore(),recordHash=createHash('sha256').update(stableJson(record)).digest('hex');
+ await store.claim(record.sessionId,recordHash);await store.finish(record.sessionId,{...old,recordHash} as never);
+ let calls=0;const run=createAnalyzer({enabled:true,store,provider:async()=>{calls++;return {summary:'x'};}});
+ const served=await run({requestKey:record.sessionId,consent:true,record});
+ assert.equal(calls,0);assert.equal(served.aiSummary,null);assert.equal(served.promptVersion,'type-summary-v2');
 });
