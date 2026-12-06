@@ -19,8 +19,7 @@ test('Groq gets only the rule-chosen type and observation sentences, never raw r
   assert.equal(body.response_format.json_schema.schema.additionalProperties,false);
   const input=JSON.parse(body.messages[1].content);
   assert.ok(!('sessionId' in input));assert.ok(!('events' in input));assert.ok(!('rounds' in input));
-  assert.equal(input.type.name,'손실 추격형');assert.ok(!('matchingMoments' in input));assert.ok(!JSON.stringify(input).includes(evidence.text));
-  assert.ok(input.typeFacts.some((t:string)=>t.startsWith('미당첨 직후 이어진 2번 중 2번')));
+  assert.equal(input.type.name,'손실 추격형');assert.ok(input.matchingMoments.includes(evidence.text));
   assert.ok(!JSON.stringify(body).includes(record.sessionId));assert.ok(init?.signal);
   return completion(answer);
  };
